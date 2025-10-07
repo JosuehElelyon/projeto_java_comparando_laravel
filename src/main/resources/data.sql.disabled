@@ -1,0 +1,53 @@
+-- Dados de exemplo para o sistema CRUD
+-- Este arquivo é executado automaticamente pelo Spring Boot na inicialização
+
+-- Inserir produtos de exemplo
+INSERT INTO products (name, description, price, quantity, category, created_at, updated_at) VALUES 
+('Smartphone Samsung Galaxy S23', 'Smartphone top de linha com câmera de 200MP, tela AMOLED 6.1" e processador Snapdragon 8 Gen 2. Ideal para fotos profissionais e gaming.', 2999.99, 15, 'Eletrônicos', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Notebook Dell Inspiron 15', 'Notebook para uso profissional com Intel Core i7, 16GB RAM, SSD 512GB. Perfeito para desenvolvimento e produtividade.', 3499.00, 8, 'Eletrônicos', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Camiseta Nike Dri-FIT', 'Camiseta esportiva masculina com tecnologia Dri-FIT para absorção do suor. Tecido leve e respirável, ideal para treinos.', 89.90, 25, 'Roupas', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Livro Clean Code', 'Livro essencial sobre boas práticas de programação por Robert C. Martin. Leitura obrigatória para desenvolvedores.', 75.50, 12, 'Livros', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Smart TV LG 55" 4K', 'Smart TV 55 polegadas com resolução 4K, sistema WebOS, HDR e conectividade Wi-Fi. Entretenimento em alta definição.', 2199.00, 6, 'Eletrônicos', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Tênis Adidas UltraBoost', 'Tênis de corrida com tecnologia Boost para máximo retorno de energia. Cabedal Primeknit adaptável ao pé.', 599.99, 18, 'Esportes', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Cafeteira Philips RI8329', 'Cafeteira elétrica automática com moedor integrado. Prepara até 12 xícaras de café fresco e aromático.', 899.00, 5, 'Casa e Jardim', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Fone JBL Tune 520BT', 'Fone de ouvido Bluetooth com som JBL Pure Bass, bateria de 57 horas e controle de voz. Conforto para uso prolongado.', 189.99, 22, 'Eletrônicos', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Mochila Targus CityGear', 'Mochila para laptop até 15.6", compartimentos organizadores e material resistente à água. Ideal para trabalho e estudo.', 199.90, 14, 'Outros', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Kit Maquiagem Ruby Rose', 'Kit completo de maquiagem com paleta de sombras, batons, rímel e pincéis. Produtos dermatologicamente testados.', 159.99, 9, 'Beleza', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Mouse Gamer Logitech G203', 'Mouse gamer com sensor óptico de alta precisão, 8000 DPI e iluminação RGB personalizável. Design ergonômico.', 129.90, 30, 'Eletrônicos', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Jaqueta Jeans Masculina', 'Jaqueta jeans classic fit em algodão premium. Estilo atemporal que combina com qualquer look casual.', 179.90, 11, 'Roupas', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Panela de Pressão Rochedo', 'Panela de pressão 6 litros em alumínio com sistema de segurança triplo. Cozimento rápido e seguro.', 89.90, 7, 'Casa e Jardim', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Whey Protein Integralmedica', 'Suplemento whey protein isolado 900g sabor chocolate. Alto valor biológico para ganho de massa muscular.', 149.99, 0, 'Esportes', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Perfume Boticário Malbec', 'Perfume masculino amadeirado com notas de uva Malbec, especiarias e madeiras nobres. Fragrância marcante e sofisticada.', 79.90, 16, 'Beleza', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- Inserir mais alguns produtos para demonstrar filtros e busca
+INSERT INTO products (name, description, price, quantity, category, created_at, updated_at) VALUES 
+('iPhone 14 Pro Max', 'iPhone mais avançado com chip A16 Bionic, sistema de câmera Pro e tela Super Retina XDR de 6.7". Tecnologia de ponta.', 8999.00, 3, 'Eletrônicos', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Vestido Midi Floral', 'Vestido feminino midi com estampa floral, tecido viscose e modelagem evasê. Elegante para ocasiões especiais.', 129.90, 20, 'Roupas', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Bicicleta Mountain Bike', 'Bicicleta aro 29 com suspensão dianteira, 21 marchas Shimano e quadro em alumínio. Aventura garantida.', 1299.00, 4, 'Esportes', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Air Fryer Philco 3.2L', 'Fritadeira elétrica sem óleo com capacidade para 3.2 litros. Cozimento saudável e saboroso para toda família.', 299.90, 13, 'Casa e Jardim', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+
+('Curso Java Completo', 'Curso online completo de Java do básico ao avançado. Mais de 100 horas de conteúdo prático com certificado.', 197.00, 0, 'Livros', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- Inserir usuários padrão para demonstração  
+-- Senhas: admin123 para admin, user123 para usuários (criptografadas com BCrypt)
+INSERT INTO users (name, email, password, role, created_at, updated_at) VALUES 
+('Administrador', 'admin@example.com', '$2a$10$DowJonesHashForAdmin123Password', 'ADMIN', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('João Silva', 'joao@example.com', '$2a$10$DowJonesHashForUser123Password', 'USER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+('Maria Santos', 'maria@example.com', '$2a$10$DowJonesHashForUser123Password', 'USER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

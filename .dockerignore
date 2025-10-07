@@ -1,0 +1,57 @@
+# .dockerignore para otimizar o build do Docker
+# Similar ao .gitignore mas para contexto Docker
+
+# Diretórios de build
+target/
+*.jar
+*.war
+
+# Arquivos temporários
+*.tmp
+*.temp
+.tmp/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Documentation
+README.md
+*.md
+docs/
+
+# Scripts
+dev.sh
+dev.bat
+
+# Logs
+logs/
+*.log
+
+# Cache
+.cache/
+node_modules/
+
+# Backup files
+*.bak
+*.backup
+
+# Test files
+src/test/
+**/test/

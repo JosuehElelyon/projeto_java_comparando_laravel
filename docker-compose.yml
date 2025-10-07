@@ -1,0 +1,100 @@
+# Docker Compose para ambiente completo de desenvolvimento
+# Similar ao Laravel Sail mas para Spring Boot
+
+services:
+  # Banco de dados PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: java_crud_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: java_crud_portfolio
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - java_crud_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Aplicação Spring Boot
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: java_crud_app
+    restart: unless-stopped
+    environment:
+      # Configurações do banco (sobrescreve application.properties)
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/java_crud_portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres123
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+      SPRING_JPA_SHOW_SQL: "true"
+      
+      # Configurações de desenvolvimento
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+      SPRING_DEVTOOLS_LIVERELOAD_ENABLED: "true"
+      
+      # Configurações de log
+      LOGGING_LEVEL_COM_PORTFOLIO_CRUD: DEBUG
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB: INFO
+    ports:
+      - "8080:8080"
+      - "35729:35729"  # LiveReload
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - java_crud_network
+    volumes:
+      # Para desenvolvimento - hot reload
+      - ./src:/app/src
+      - ./target:/app/target
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # PgAdmin para gerenciar o banco
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: java_crud_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@portfolio.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "8081:80"
+    depends_on:
+      - postgres
+    networks:
+      - java_crud_network
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+# Volumes persistentes
+volumes:
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+# Rede personalizada
+networks:
+  java_crud_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
