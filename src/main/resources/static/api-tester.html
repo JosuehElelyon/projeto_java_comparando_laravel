@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 GraphQL vs REST - Testador Interativo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .btn-test {
+            border-radius: 25px;
+            padding: 10px 30px;
+            font-weight: 600;
+        }
+        .badge-rest {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        .badge-graphql {
+            background: linear-gradient(135deg, #e91e63 0%, #ff6090 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="text-center text-white mb-4">
+            <h1 class="display-4 fw-bold">
+                <i class="bi bi-lightning-charge-fill"></i>
+                GraphQL vs REST
+            </h1>
+            <p class="lead">Testador Interativo de APIs</p>
+        </div>
+
+        <!-- Aviso sobre GraphiQL -->
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <h5 class="alert-heading">
+                <i class="bi bi-info-circle-fill"></i> 
+                Interface Recomendada
+            </h5>
+            <p class="mb-0">
+                <strong>Você está na interface correta!</strong> O GraphiQL nativo (<code>/graphiql</code>) 
+                foi desabilitado devido a problemas com dependências externas (CDN unpkg.com). 
+                Esta interface customizada funciona perfeitamente e não depende de recursos externos.
+            </p>
+            <hr>
+            <p class="mb-0 small">
+                📖 Para mais detalhes, consulte: <code>GRAPHIQL_PROBLEMA.md</code>
+            </p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- REST API Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h3>
+                    <span class="badge badge-rest">REST API</span>
+                    APIs Tradicionais
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Listar Usuários -->
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-success btn-test w-100" onclick="testRestUsers()">
+                            <i class="bi bi-people-fill"></i> Listar Usuários
+                        </button>
+                    </div>
+                    
+                    <!-- Listar Produtos -->
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-success btn-test w-100" onclick="testRestProducts()">
+                            <i class="bi bi-cart-fill"></i> Listar Produtos
+                        </button>
+                    </div>
+                    
+                    <!-- Estatísticas -->
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-success btn-test w-100" onclick="testRestStats()">
+                            <i class="bi bi-graph-up"></i> Estatísticas
+                        </button>
+                    </div>
+                    
+                    <!-- Consultar CEP -->
+                    <div class="col-md-12 mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="cepInput" placeholder="Digite um CEP (ex: 01310-100)" value="01310100">
+                            <button class="btn btn-success" onclick="testRestCep()">
+                                <i class="bi bi-search"></i> Consultar CEP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Resultado REST -->
+                <div class="mt-3">
+                    <h5>📤 Resultado REST:</h5>
+                    <div class="result-box" id="restResult">
+                        Clique em um botão acima para testar a API REST
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GraphQL Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h3>
+                    <span class="badge badge-graphql">GraphQL</span>
+                    API Moderna e Flexível
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- GraphQL Queries Pré-definidas -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <button class="btn btn-danger btn-test w-100" onclick="testGraphQLUsers()">
+                            <i class="bi bi-people-fill"></i> Users (apenas name)
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <button class="btn btn-danger btn-test w-100" onclick="testGraphQLProducts()">
+                            <i class="bi bi-cart-fill"></i> Products (name + price)
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <button class="btn btn-danger btn-test w-100" onclick="testGraphQLCategory()">
+                            <i class="bi bi-filter"></i> Produtos ELETRONICOS
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <button class="btn btn-danger btn-test w-100" onclick="testGraphQLMultiple()">
+                            <i class="bi bi-lightning-fill"></i> Query Múltipla!
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Editor GraphQL -->
+                <div class="mt-3">
+                    <h5>✏️ Editor GraphQL:</h5>
+                    <textarea class="form-control" id="graphqlQuery" rows="8" placeholder="Digite sua query GraphQL aqui...">query {
+  users {
+    name
+    email
+  }
+}</textarea>
+                    <button class="btn btn-danger btn-test mt-2" onclick="testGraphQLCustom()">
+                        <i class="bi bi-play-fill"></i> Executar Query
+                    </button>
+                </div>
+                
+                <!-- Resultado GraphQL -->
+                <div class="mt-3">
+                    <h5>📤 Resultado GraphQL:</h5>
+                    <div class="result-box" id="graphqlResult">
+                        Clique em um botão acima ou execute uma query customizada
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let restTime = 0;
+        let graphqlTime = 0;
+
+        // ═══════════════════════════════════════════════════════════
+        // REST API TESTS
+        // ═══════════════════════════════════════════════════════════
+        
+        async function testRestUsers() {
+            const start = performance.now();
+            try {
+                const response = await fetch('/api/public/users');
+                const data = await response.json();
+                const end = performance.now();
+                restTime = (end - start).toFixed(2);
+                
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>✅ Sucesso! (${restTime}ms)</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>❌ Erro:</strong><br>${error.message}`;
+            }
+        }
+
+        async function testRestProducts() {
+            const start = performance.now();
+            try {
+                const response = await fetch('/api/public/products');
+                const data = await response.json();
+                const end = performance.now();
+                restTime = (end - start).toFixed(2);
+                
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>✅ Sucesso! (${restTime}ms)</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>❌ Erro:</strong><br>${error.message}`;
+            }
+        }
+
+        async function testRestStats() {
+            const start = performance.now();
+            try {
+                const response = await fetch('/api/public/stats');
+                const data = await response.json();
+                const end = performance.now();
+                restTime = (end - start).toFixed(2);
+                
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>✅ Sucesso! (${restTime}ms)</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>❌ Erro:</strong><br>${error.message}`;
+            }
+        }
+
+        async function testRestCep() {
+            const cep = document.getElementById('cepInput').value;
+            const start = performance.now();
+            try {
+                const response = await fetch(`/api/public/cep/${cep}`);
+                const data = await response.json();
+                const end = performance.now();
+                restTime = (end - start).toFixed(2);
+                
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>✅ Sucesso! (${restTime}ms)</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('restResult').innerHTML = 
+                    `<strong>❌ Erro:</strong><br>${error.message}`;
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // GRAPHQL TESTS
+        // ═══════════════════════════════════════════════════════════
+        
+        async function executeGraphQL(query) {
+            const start = performance.now();
+            try {
+                const response = await fetch('/graphql', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query })
+                });
+                const data = await response.json();
+                const end = performance.now();
+                graphqlTime = (end - start).toFixed(2);
+                
+                document.getElementById('graphqlResult').innerHTML = 
+                    `<strong>✅ Sucesso! (${graphqlTime}ms)</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                
+                return graphqlTime;
+            } catch (error) {
+                document.getElementById('graphqlResult').innerHTML = 
+                    `<strong>❌ Erro:</strong><br>${error.message}`;
+                return null;
+            }
+        }
+
+        function testGraphQLUsers() {
+            const query = `query {
+  users {
+    name
+  }
+}`;
+            executeGraphQL(query);
+        }
+
+        function testGraphQLProducts() {
+            const query = `query {
+  products {
+    name
+    price
+  }
+}`;
+            executeGraphQL(query);
+        }
+
+        function testGraphQLCategory() {
+            const query = `query {
+  productsByCategory(category: "ELETRONICOS") {
+    name
+    price
+    quantity
+  }
+}`;
+            executeGraphQL(query);
+        }
+
+        function testGraphQLMultiple() {
+            const query = `query {
+  usuario: user(id: 1) {
+    name
+    email
+  }
+  produtos: products {
+    name
+    price
+  }
+}`;
+            executeGraphQL(query);
+        }
+
+        function testGraphQLCustom() {
+            const query = document.getElementById('graphqlQuery').value;
+            executeGraphQL(query);
+        }
+    </script>
+</body>
+</html>

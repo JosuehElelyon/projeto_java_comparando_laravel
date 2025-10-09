@@ -1,9 +1,11 @@
 package com.portfolio.crud.repository;
 
-import com.portfolio.crud.model.User;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-import java.util.Optional;
+
+import com.portfolio.crud.model.User;
 
 /**
  * Repository para User - Similar ao Eloquent do Laravel
@@ -27,4 +29,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     
     // Equivalente ao: User::where('role', $role)->get()
     java.util.List<User> findByRole(User.Role role);
+    
+    // Equivalente ao: User::where('reset_token', $token)->first()
+    Optional<User> findByResetToken(String resetToken);
 }

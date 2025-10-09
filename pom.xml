@@ -94,6 +94,30 @@
             <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
         
+        <!-- Spring Boot Email (equivalente ao Mail do Laravel) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        
+        <!-- Freemarker para templates de email (alternativa ao Blade) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-freemarker</artifactId>
+        </dependency>
+        
+        <!-- GraphQL (API moderna alternativa ao REST) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-graphql</artifactId>
+        </dependency>
+        
+        <!-- GraphiQL (Interface web para testar GraphQL - similar ao Postman) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        
         <!-- Testes -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

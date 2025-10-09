@@ -51,18 +51,55 @@ public class AuthController {
     public String showLoginForm(
             @RequestParam(value = "error", required = false) String error,
             @RequestParam(value = "logout", required = false) String logout,
+            @RequestParam(value = "expired", required = false) String expired,
+            @RequestParam(value = "disabled", required = false) String disabled,
             Model model) {
-        System.out.println("🔍 AuthController.showLoginForm() chamado");
         
+        System.out.println("🔍 AuthController.showLoginForm() chamado - Error: " + error + ", Logout: " + logout);
+        
+        // 🎨 MENSAGENS PERSONALIZADAS BASEADAS NO TIPO DE ERRO
         if (error != null) {
-            model.addAttribute("loginError", "Email ou senha inválidos!");
+            String errorMessage = determineErrorMessage(error);
+            model.addAttribute("loginError", errorMessage);
+            System.out.println("❌ Erro de login: " + errorMessage);
         }
         
         if (logout != null) {
-            model.addAttribute("logoutSuccess", "Você foi desconectado com sucesso!");
+            model.addAttribute("logoutSuccess", "Sua sessão foi encerrada com segurança. Volte sempre!");
+            System.out.println("✅ Logout realizado com sucesso");
         }
         
-        return "auth/login";
+        if (expired != null) {
+            model.addAttribute("loginError", "Sua sessão expirou por inatividade. Por favor, faça login novamente.");
+        }
+        
+        if (disabled != null) {
+            model.addAttribute("loginError", "Sua conta está temporariamente desabilitada. Entre em contato com o suporte.");
+        }
+        
+        return "auth/login"; // 📄 Exibe a página de login
+    }
+    
+    /**
+     * 🎯 Determina mensagem de erro personalizada baseada no contexto
+     * Método privado para organizar as mensagens de erro
+     */
+    private String determineErrorMessage(String errorType) {
+        // 📊 Diferentes tipos de erro podem ter mensagens específicas
+        return switch (errorType.toLowerCase()) {
+            case "badcredentials", "true" -> 
+                "Credenciais incorretas. Verifique seu email e senha e tente novamente.";
+            case "usernamenotfound" -> 
+                "Email não encontrado em nosso sistema. Verifique se digitou corretamente.";
+            case "accountexpired" -> 
+                "Sua conta expirou. Entre em contato com o administrador.";
+            case "accountlocked" -> 
+                "Conta temporariamente bloqueada por tentativas excessivas. Tente novamente em alguns minutos.";
+            case "credentialsexpired" -> 
+                "Sua senha expirou. É necessário redefinir sua senha.";
+            default -> 
+                "Falha na autenticação. Verifique suas credenciais e tente novamente.";
+        };
     }
     
     /**

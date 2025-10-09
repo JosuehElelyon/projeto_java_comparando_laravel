@@ -73,6 +73,9 @@
                             
                             <!-- Formulário de Registro -->
                             <form th:action="@{/auth/register}" th:object="${user}" method="post" novalidate>
+                                <!-- 🔒 Token CSRF - Segurança contra Cross-Site Request Forgery -->
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                
                                 <div class="row">
                                     <!-- Nome Completo -->
                                     <div class="col-12 mb-3">

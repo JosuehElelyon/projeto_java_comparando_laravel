@@ -38,27 +38,36 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .authorizeHttpRequests(authz -> authz
-                // Rotas públicas (sem autenticação) - Similar às rotas sem middleware no Laravel
-                .requestMatchers("/css/**", "/js/**", "/h2-console/**").permitAll()
-                .requestMatchers("/auth/login", "/auth/register").permitAll()
-                .requestMatchers("/products/api/**").permitAll() // API pública
-                .requestMatchers("/test/**").permitAll() // Endpoints de teste
+            .authorizeHttpRequests(authorize -> authorize
+                // ✅ Rotas públicas que NÃO precisam de autenticação
+                .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                .requestMatchers("/api-tester.html").permitAll() // 🧪 Testador de APIs
+                .requestMatchers("/auth/register").permitAll() // 🔥 GET e POST de registro
+                .requestMatchers("/auth/login", "/auth/process-login").permitAll()
+                .requestMatchers("/auth/forgot-password", "/auth/password-reset-process").permitAll()
+                .requestMatchers("/auth/reset-password").permitAll() // Para exibir o formulário
+                .requestMatchers("/api/users/check-email").permitAll() // 🔥 API para verificar email
+                .requestMatchers("/api/public/**").permitAll() // 🌐 APIs PÚBLICAS (REST e GraphQL)
+                .requestMatchers("/graphql").permitAll() // 🎯 GraphQL endpoint (use /api-tester.html)
+                .requestMatchers("/auth/test-password").permitAll() // 🧪 ENDPOINT DE TESTE - REMOVER EM PRODUÇÃO
                 
-                // Rotas que precisam de autenticação - Similar ao middleware 'auth' do Laravel
-                .requestMatchers("/", "/home").authenticated() // Home protegida por login
-                .requestMatchers("/products/**").authenticated()
-                .requestMatchers("/admin/**").hasRole("ADMIN") // Similar ao middleware 'admin'
-                
-                // Todas as outras rotas precisam de autenticação
+                // 🔒 Todas as outras rotas exigem autenticação
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/auth/login")           // Página de login customizada
                 .loginProcessingUrl("/auth/process-login")   // URL que processa o form de login
                 .defaultSuccessUrl("/", true) // Redirect para home após login (similar ao Laravel)
-                .failureUrl("/auth/login?error=true") // URL em caso de erro
+                .failureUrl("/auth/login?error=badcredentials") // 🎯 Erro específico para credenciais
+                .usernameParameter("username")      // 📧 Nome do campo email (mesmo que seja email)
+                .passwordParameter("password")      // 🔐 Nome do campo senha
                 .permitAll()
+            )
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.IF_REQUIRED)
+                .maximumSessions(1)                 // 👤 Máximo 1 sessão por usuário
+                .maxSessionsPreventsLogin(false)    // 🔄 Nova sessão remove a antiga
+                .expiredUrl("/auth/login?expired=true") // ⏰ Sessão expirou
             )
             .logout(logout -> logout
                 .logoutUrl("/auth/logout")          // URL de logout (similar ao Auth::logout())
@@ -70,6 +79,7 @@ public class SecurityConfig {
             )
             .csrf(csrf -> csrf
                 .ignoringRequestMatchers("/h2-console/**") // Desabilitar CSRF para H2 console
+                .ignoringRequestMatchers("/graphql") // 🎯 Desabilitar CSRF para GraphQL (não usa sessão)
             )
             .headers(headers -> headers
                 .frameOptions(frameOptions -> frameOptions.sameOrigin()) // Para H2 console funcionar

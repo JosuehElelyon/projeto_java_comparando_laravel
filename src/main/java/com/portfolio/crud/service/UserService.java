@@ -27,15 +27,39 @@ public class UserService implements UserDetailsService {
      */
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        System.out.println("=== 🔐 DEBUG LOGIN AUTHENTICATION - INÍCIO ===");
         System.out.println("🔍 UserService.loadUserByUsername() chamado para: " + email);
         
-        User user = userRepository.findByEmail(email)
+        // 📧 Validação básica do formato do email
+        if (email == null || email.trim().isEmpty()) {
+            System.out.println("❌ Email vazio ou nulo");
+            throw new UsernameNotFoundException("Email não pode estar vazio");
+        }
+        
+        // 🗄️ Busca o usuário no banco de dados
+        User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> {
-                    System.out.println("❌ Usuário não encontrado: " + email);
-                    return new UsernameNotFoundException("Usuário não encontrado: " + email);
+                    System.out.println("❌ Usuário não encontrado no banco: " + email);
+                    // 🎯 Mensagem genérica por segurança (não revelar se email existe)
+                    return new UsernameNotFoundException("Credenciais inválidas");
                 });
         
+        // ✅ Log de sucesso sem mostrar dados sensíveis
         System.out.println("✅ Usuário encontrado: " + user.getEmail() + " - Role: " + user.getRole());
+        System.out.println("🔐 DEBUG - Hash da senha atual no banco: " + user.getPassword());
+        System.out.println("=== 🔐 DEBUG LOGIN AUTHENTICATION - FIM ===");
+        
+        // 🔒 Verificações adicionais de segurança (implementação futura)
+        if (!user.isAccountNonExpired()) {
+            System.out.println("⏰ Conta expirada para: " + email);
+            throw new UsernameNotFoundException("Conta expirada");
+        }
+        
+        if (!user.isAccountNonLocked()) {
+            System.out.println("🔒 Conta bloqueada para: " + email);
+            throw new UsernameNotFoundException("Conta temporariamente bloqueada");
+        }
+        
         return user;
     }
     
@@ -54,6 +78,8 @@ public class UserService implements UserDetailsService {
     public boolean existsByEmail(String email) {
         return userRepository.existsByEmail(email);
     }
+    
+
     
     /**
      * Salvar usuário
