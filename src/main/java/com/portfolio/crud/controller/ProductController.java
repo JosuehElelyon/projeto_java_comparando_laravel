@@ -1,11 +1,13 @@
 package com.portfolio.crud.controller;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,247 +17,424 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.portfolio.crud.model.Product;
+import com.portfolio.crud.service.FileUploadService;
 import com.portfolio.crud.service.ProductService;
 
 import jakarta.validation.Valid;
 
 /**
- * Controller para Product - Similar aos Controllers do Laravel
+ * 📦 ProductController - CRUD Completo de Produtos com Upload de Imagem
  * 
- * Comparação Laravel vs Spring Boot:
+ * ═══════════════════════════════════════════════════════════════════
+ * 🎓 COMPARAÇÃO LARAVEL VS SPRING BOOT - CRUD COM UPLOAD
+ * ═══════════════════════════════════════════════════════════════════
  * 
- * Laravel: Route::get('/products', [ProductController::class, 'index'])
- * Spring Boot: @GetMapping("/products")
+ * LARAVEL (PHP) - ProductController:
+ * -----------------------------------
  * 
- * Laravel: return view('products.index', compact('products'))
- * Spring Boot: return "products/index" + model.addAttribute("products", products)
+ * 1. LISTAR (Index):
+ *    public function index() {
+ *        $products = Product::all();
+ *        return view('products.index', compact('products'));
+ *    }
  * 
- * Laravel: return redirect()->route('products.index')->with('success', 'Produto criado!')
- * Spring Boot: return "redirect:/products" + redirectAttributes.addFlashAttribute("success", "Produto criado!")
+ * 2. MOSTRAR (Show):
+ *    public function show($id) {
+ *        $product = Product::findOrFail($id);
+ *        return view('products.show', compact('product'));
+ *    }
+ * 
+ * 3. CRIAR (Create + Store):
+ *    public function create() {
+ *        return view('products.create');
+ *    }
+ *    
+ *    public function store(Request $request) {
+ *        $validated = $request->validate([...]);
+ *        
+ *        if ($request->hasFile('image')) {
+ *            $path = $request->file('image')->store('products', 'public');
+ *            $validated['image'] = $path;
+ *        }
+ *        
+ *        Product::create($validated);
+ *        return redirect()->route('products.index')->with('success', 'Criado!');
+ *    }
+ * 
+ * 4. EDITAR (Edit + Update):
+ *    public function edit($id) {
+ *        $product = Product::findOrFail($id);
+ *        return view('products.edit', compact('product'));
+ *    }
+ *    
+ *    public function update(Request $request, $id) {
+ *        $product = Product::findOrFail($id);
+ *        $validated = $request->validate([...]);
+ *        
+ *        if ($request->hasFile('image')) {
+ *            Storage::delete($product->image); // Deletar antiga
+ *            $validated['image'] = $request->file('image')->store('products', 'public');
+ *        }
+ *        
+ *        $product->update($validated);
+ *        return redirect()->route('products.index')->with('success', 'Atualizado!');
+ *    }
+ * 
+ * 5. DELETAR (Destroy):
+ *    public function destroy($id) {
+ *        $product = Product::findOrFail($id);
+ *        
+ *        if ($product->image) {
+ *            Storage::delete($product->image); // Deletar imagem
+ *        }
+ *        
+ *        $product->delete();
+ *        return redirect()->route('products.index')->with('success', 'Deletado!');
+ *    }
+ * 
+ * 
+ * SPRING BOOT (JAVA) - ProductController:
+ * ----------------------------------------
+ * Tudo abaixo com anotações @GetMapping, @PostMapping, etc.
+ * 
+ * ═══════════════════════════════════════════════════════════════════
+ * 
+ * 💡 PRINCIPAIS DIFERENÇAS:
+ * 
+ * Laravel:
+ * - Route::resource('products', ProductController::class) // Rotas automáticas
+ * - $request->file('image')->store() // Upload simplificado
+ * - Storage::delete() // Deletar arquivo
+ * - return redirect()->route('products.index')
+ * - return view('products.index', compact('products'))
+ * 
+ * Spring Boot:
+ * - @GetMapping, @PostMapping manual para cada rota
+ * - FileUploadService.saveFile() // Upload manual
+ * - FileUploadService.deleteFile() // Deletar arquivo
+ * - return "redirect:/products"
+ * - return "products/index" + model.addAttribute("products", products)
+ * 
+ * ═══════════════════════════════════════════════════════════════════
  */
 @Controller
 @RequestMapping("/products")
 public class ProductController {
     
-    // Logger para DEBUG - Similar ao Log::info() do Laravel
     private static final Logger logger = LoggerFactory.getLogger(ProductController.class);
     
-    // Injeção de dependência - similar ao Laravel Service Container
     @Autowired
     private ProductService productService;
     
+    @Autowired
+    private FileUploadService fileUploadService;
+    
     /**
-     * Listar todos os produtos com busca opcional
-     * Equivale ao método index() do Laravel
+     * 📋 LISTAR todos os produtos
      * 
-     * Laravel: public function index(Request $request)
-     * Spring Boot: @GetMapping public String index(...)
+     * Laravel: Route::get('/products', [ProductController::class, 'index'])
+     * Spring Boot: @GetMapping("")
+     * 
+     * URL: GET /products
      */
-    @GetMapping
-    public String index(
-            @RequestParam(required = false) String search,
-            @RequestParam(required = false) String category,
-            Model model) {
+    @GetMapping("")
+    public String index(Model model) {
+        logger.info("📋 ProductController.index() - Listando todos os produtos");
         
-        // DEBUG - Similar ao dd() do Laravel ou Log::info()
-        logger.info("🔍 DEBUG: Acessando listagem de produtos");
-        logger.debug("📊 DEBUG: Parâmetros - search: {}, category: {}", search, category);
+        // Laravel: $products = Product::all();
+        // Spring Boot: List<Product> products = productService.findAll();
+        List<Product> products = productService.findAll();
         
-        List<Product> products;
-        
-        // Lógica de busca similar ao Laravel
-        if (search != null && !search.trim().isEmpty()) {
-            products = productService.search(search);
-            model.addAttribute("search", search);
-            logger.info("🔎 DEBUG: Busca realizada - {} produtos encontrados", products.size());
-        } else if (category != null && !category.trim().isEmpty()) {
-            products = productService.findByCategory(category);
-            model.addAttribute("category", category);
-            logger.info("📂 DEBUG: Filtro por categoria '{}' - {} produtos", category, products.size());
-        } else {
-            products = productService.findAll();
-            logger.info("📋 DEBUG: Listagem completa - {} produtos", products.size());
-        }
-        
-        // DEBUG - Mostrar produtos (similar ao dd() mas não para a execução)
-        logger.debug("🔍 DEBUG: Lista de produtos: {}", products);
-        
-        // Adicionar dados à view - equivale ao compact() do Laravel
+        // Laravel: return view('products.index', compact('products'));
+        // Spring Boot: model.addAttribute + return "products/index"
         model.addAttribute("products", products);
-        model.addAttribute("categories", productService.getUniqueCategories());
         
-        // Retornar view - equivale ao return view('products.index')
         return "products/index";
     }
     
     /**
-     * Mostrar formulário de criação
-     * Equivale ao método create() do Laravel
-     */
-    @GetMapping("/create")
-    public String create(Model model) {
-        model.addAttribute("product", new Product());
-        return "products/create";
-    }
-    
-    /**
-     * Salvar novo produto
-     * Equivale ao método store() do Laravel
+     * 👁️ VISUALIZAR um produto específico
      * 
-     * Laravel: public function store(Request $request)
-     * Spring Boot: @PostMapping public String store(@Valid Product product, ...)
-     */
-    @PostMapping
-    public String store(
-            @Valid @ModelAttribute Product product,
-            BindingResult bindingResult,
-            RedirectAttributes redirectAttributes,
-            Model model) {
-        
-        // Validação - similar ao Laravel Request Validation
-        if (bindingResult.hasErrors()) {
-            return "products/create";
-        }
-        
-        // Verificar duplicidade
-        if (productService.existsByName(product.getName())) {
-            bindingResult.rejectValue("name", "duplicate", "Já existe um produto com este nome");
-            return "products/create";
-        }
-        
-        try {
-            productService.save(product);
-            // Flash message - equivale ao ->with('success', ...) do Laravel
-            redirectAttributes.addFlashAttribute("success", "Produto criado com sucesso!");
-            return "redirect:/products";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Erro ao criar produto: " + e.getMessage());
-            return "redirect:/products/create";
-        }
-    }
-    
-    /**
-     * Mostrar detalhes do produto
-     * Equivale ao método show() do Laravel
+     * Laravel: Route::get('/products/{id}', [ProductController::class, 'show'])
+     * Spring Boot: @GetMapping("/{id}")
+     * 
+     * URL: GET /products/1
      */
     @GetMapping("/{id}")
     public String show(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
-        Optional<Product> product = productService.findById(id);
+        logger.info("👁️ ProductController.show() - Visualizando produto ID: " + id);
         
-        if (product.isPresent()) {
-            model.addAttribute("product", product.get());
-            return "products/show";
-        } else {
-            redirectAttributes.addFlashAttribute("error", "Produto não encontrado");
+        // Laravel: $product = Product::findOrFail($id);
+        // Spring Boot: Optional<Product> productOpt = productService.findById(id);
+        Optional<Product> productOpt = productService.findById(id);
+        
+        if (productOpt.isEmpty()) {
+            // Laravel: abort(404, 'Produto não encontrado');
+            redirectAttributes.addFlashAttribute("error", "❌ Produto não encontrado!");
             return "redirect:/products";
         }
+        
+        Product product = productOpt.get();
+        model.addAttribute("product", product);
+        
+        return "products/show";
     }
     
     /**
-     * Mostrar formulário de edição
-     * Equivale ao método edit() do Laravel
+     * ➕ FORMULÁRIO para criar novo produto
+     * 
+     * Laravel: Route::get('/products/create', [ProductController::class, 'create'])
+     * Spring Boot: @GetMapping("/new")
+     * 
+     * URL: GET /products/new
      */
-    @GetMapping("/{id}/edit")
-    public String edit(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
-        Optional<Product> product = productService.findById(id);
+    @GetMapping("/new")
+    public String create(Model model) {
+        logger.info("➕ ProductController.create() - Exibindo formulário de criação");
         
-        if (product.isPresent()) {
-            model.addAttribute("product", product.get());
-            return "products/edit";
-        } else {
-            redirectAttributes.addFlashAttribute("error", "Produto não encontrado");
-            return "redirect:/products";
-        }
+        // Laravel: return view('products.create');
+        // Spring Boot: model.addAttribute(new Product()) para binding
+        model.addAttribute("product", new Product());
+        
+        return "products/form";
     }
     
     /**
-     * Atualizar produto
-     * Equivale ao método update() do Laravel
+     * 💾 SALVAR novo produto (com upload de imagem)
+     * 
+     * Laravel: Route::post('/products', [ProductController::class, 'store'])
+     * Spring Boot: @PostMapping("")
+     * 
+     * URL: POST /products
      */
-    @PostMapping("/{id}")
-    public String update(
-            @PathVariable Long id,
-            @Valid @ModelAttribute Product product,
-            BindingResult bindingResult,
-            RedirectAttributes redirectAttributes) {
+    @PostMapping("")
+    public String store(
+            @Valid @ModelAttribute("product") Product product,
+            BindingResult result,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            RedirectAttributes redirectAttributes,
+            Model model) {
         
-        if (bindingResult.hasErrors()) {
-            return "products/edit";
+        logger.info("💾 ProductController.store() - Criando novo produto: " + product.getName());
+        
+        // 1️⃣ Validar erros de formulário
+        // Laravel: $request->validate([...]) lança exceção automaticamente
+        // Spring Boot: if (result.hasErrors()) return "products/form"
+        if (result.hasErrors()) {
+            logger.warn("⚠️ Erros de validação: " + result.getAllErrors());
+            model.addAttribute("product", product);
+            return "products/form";
         }
         
-        Optional<Product> existingProduct = productService.findById(id);
-        if (!existingProduct.isPresent()) {
-            redirectAttributes.addFlashAttribute("error", "Produto não encontrado");
-            return "redirect:/products";
-        }
-        
-        try {
-            product.setId(id);
-            product.setCreatedAt(existingProduct.get().getCreatedAt());
-            productService.save(product);
-            redirectAttributes.addFlashAttribute("success", "Produto atualizado com sucesso!");
-            
-            // 🔍 VÁRIAS FORMAS DE VISUALIZAR O OBJETO COMPLETO:
-            
-            // 1️⃣ Forma simples - toString() automático do objeto
-            logger.info("✏️ DEBUG: Produto atualizado: {}", product);
-            
-            // 2️⃣ Forma detalhada - mostrando cada campo
-            logger.info("📋 DEBUG: Produto ID {} atualizado - Nome: '{}', Preço: R$ {}, Quantidade: {}, Categoria: '{}'", 
-                    product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategory());
-            
-            // 3️⃣ Forma comparativa - antes vs depois (opcional)
-            logger.debug("🔄 DEBUG: ANTES: {} | DEPOIS: {}", existingProduct.get(), product);
-            
-            return "redirect:/products";
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Erro ao atualizar produto: " + e.getMessage());
-            return "redirect:/products/" + id + "/edit";
-        }
-    }
-    
-    /**
-     * Deletar produto
-     * Equivale ao método destroy() do Laravel
-     */
-    @PostMapping("/{id}/delete")
-    public String destroy(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        try {
-            if (productService.deleteById(id)) {
-                redirectAttributes.addFlashAttribute("success", "Produto deletado com sucesso!");
-            } else {
-                redirectAttributes.addFlashAttribute("error", "Produto não encontrado");
+        // 2️⃣ Upload de imagem (se enviada)
+        // Laravel: if ($request->hasFile('image')) { $path = $request->file('image')->store('products', 'public'); }
+        // Spring Boot: if (imageFile != null && !imageFile.isEmpty()) { String path = fileUploadService.saveFile(...); }
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                logger.info("📸 Upload de imagem: " + imageFile.getOriginalFilename());
+                
+                // Validar tamanho (5MB)
+                if (!fileUploadService.isFileSizeValid(imageFile, 5)) {
+                    model.addAttribute("error", "❌ Imagem muito grande! Máximo: 5MB");
+                    model.addAttribute("product", product);
+                    return "products/form";
+                }
+                
+                // Salvar arquivo
+                String imagePath = fileUploadService.saveFile(imageFile, "products");
+                product.setImagePath(imagePath);
+                
+                logger.info("✅ Imagem salva: " + imagePath);
+                
+            } catch (IOException e) {
+                logger.error("❌ Erro ao fazer upload: " + e.getMessage());
+                model.addAttribute("error", "❌ Erro ao fazer upload da imagem: " + e.getMessage());
+                model.addAttribute("product", product);
+                return "products/form";
             }
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Erro ao deletar produto: " + e.getMessage());
         }
+        
+        // 3️⃣ Salvar no banco
+        // Laravel: Product::create($validated);
+        // Spring Boot: productService.save(product);
+        productService.save(product);
+        
+        logger.info("✅ Produto criado com sucesso! ID: " + product.getId());
+        
+        // Laravel: return redirect()->route('products.index')->with('success', 'Produto criado!');
+        // Spring Boot: redirectAttributes.addFlashAttribute + return "redirect:/products"
+        redirectAttributes.addFlashAttribute("success", "✅ Produto criado com sucesso!");
         
         return "redirect:/products";
     }
     
     /**
-     * API REST - Listar produtos em JSON
-     * Similar aos API Resources do Laravel
+     * ✏️ FORMULÁRIO para editar produto
+     * 
+     * Laravel: Route::get('/products/{id}/edit', [ProductController::class, 'edit'])
+     * Spring Boot: @GetMapping("/{id}/edit")
+     * 
+     * URL: GET /products/1/edit
      */
-    @GetMapping("/api")
-    @ResponseBody
-    public List<Product> apiIndex(@RequestParam(required = false) String search) {
-        if (search != null && !search.trim().isEmpty()) {
-            return productService.search(search);
+    @GetMapping("/{id}/edit")
+    public String edit(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        logger.info("✏️ ProductController.edit() - Editando produto ID: " + id);
+        
+        // Laravel: $product = Product::findOrFail($id);
+        Optional<Product> productOpt = productService.findById(id);
+        
+        if (productOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "❌ Produto não encontrado!");
+            return "redirect:/products";
         }
-        return productService.findAll();
+        
+        Product product = productOpt.get();
+        model.addAttribute("product", product);
+        model.addAttribute("isEdit", true); // Flag para o formulário saber que é edição
+        
+        return "products/form";
     }
     
     /**
-     * API REST - Buscar produto específico em JSON
+     * 🔄 ATUALIZAR produto existente (com upload de imagem)
+     * 
+     * Laravel: Route::put('/products/{id}', [ProductController::class, 'update'])
+     * Spring Boot: @PostMapping("/{id}") (HTML não suporta PUT, usamos POST)
+     * 
+     * URL: POST /products/1
      */
-    @GetMapping("/api/{id}")
-    @ResponseBody
-    public Product apiShow(@PathVariable Long id) {
-        return productService.findById(id).orElse(null);
+    @PostMapping("/{id}")
+    public String update(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("product") Product product,
+            BindingResult result,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+        
+        logger.info("🔄 ProductController.update() - Atualizando produto ID: " + id);
+        
+        // 1️⃣ Validar erros
+        if (result.hasErrors()) {
+            logger.warn("⚠️ Erros de validação: " + result.getAllErrors());
+            model.addAttribute("product", product);
+            model.addAttribute("isEdit", true);
+            return "products/form";
+        }
+        
+        // 2️⃣ Buscar produto existente
+        // Laravel: $product = Product::findOrFail($id);
+        Optional<Product> existingProductOpt = productService.findById(id);
+        
+        if (existingProductOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "❌ Produto não encontrado!");
+            return "redirect:/products";
+        }
+        
+        Product existingProduct = existingProductOpt.get();
+        String oldImagePath = existingProduct.getImagePath(); // Guardar path antigo
+        
+        // 3️⃣ Upload de nova imagem (opcional)
+        // Laravel: if ($request->hasFile('image')) { Storage::delete($old); $new = $request->file('image')->store(...); }
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                logger.info("📸 Upload de nova imagem: " + imageFile.getOriginalFilename());
+                
+                // Validar tamanho
+                if (!fileUploadService.isFileSizeValid(imageFile, 5)) {
+                    model.addAttribute("error", "❌ Imagem muito grande! Máximo: 5MB");
+                    model.addAttribute("product", product);
+                    model.addAttribute("isEdit", true);
+                    return "products/form";
+                }
+                
+                // Salvar nova imagem
+                String newImagePath = fileUploadService.saveFile(imageFile, "products");
+                product.setImagePath(newImagePath);
+                
+                // Deletar imagem antiga (se existir)
+                if (oldImagePath != null && !oldImagePath.isEmpty()) {
+                    fileUploadService.deleteFile(oldImagePath);
+                    logger.info("🗑️ Imagem antiga deletada: " + oldImagePath);
+                }
+                
+                logger.info("✅ Nova imagem salva: " + newImagePath);
+                
+            } catch (IOException e) {
+                logger.error("❌ Erro ao fazer upload: " + e.getMessage());
+                model.addAttribute("error", "❌ Erro ao fazer upload da imagem: " + e.getMessage());
+                model.addAttribute("product", product);
+                model.addAttribute("isEdit", true);
+                return "products/form";
+            }
+        } else {
+            // Se não enviou nova imagem, manter a antiga
+            product.setImagePath(oldImagePath);
+        }
+        
+        // 4️⃣ Atualizar dados
+        product.setId(id); // Garantir que o ID está correto
+        
+        // Laravel: $product->update($validated);
+        // Spring Boot: productService.save(product);
+        productService.save(product);
+        
+        logger.info("✅ Produto atualizado com sucesso! ID: " + id);
+        
+        redirectAttributes.addFlashAttribute("success", "✅ Produto atualizado com sucesso!");
+        
+        return "redirect:/products";
+    }
+    
+    /**
+     * 🗑️ DELETAR produto (e sua imagem) - APENAS ADMIN E GESTOR
+     * 
+     * Laravel: Route::delete('/products/{id}', [ProductController::class, 'destroy'])
+     *          ->middleware('role:admin|gestor');
+     * 
+     * Spring Boot: @PreAuthorize("hasAnyRole('ADMIN', 'GESTOR')")
+     * 
+     * URL: POST /products/1/delete
+     */
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasAnyRole('ADMIN', 'GESTOR')") // Laravel: Gate::allows('delete-product')
+    public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        logger.info("🗑️ ProductController.delete() - Deletando produto ID: " + id);
+        
+        // 1️⃣ Buscar produto
+        // Laravel: $product = Product::findOrFail($id);
+        Optional<Product> productOpt = productService.findById(id);
+        
+        if (productOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "❌ Produto não encontrado!");
+            return "redirect:/products";
+        }
+        
+        Product product = productOpt.get();
+        
+        // 2️⃣ Deletar imagem (se existir)
+        // Laravel: if ($product->image) { Storage::delete($product->image); }
+        if (product.getImagePath() != null && !product.getImagePath().isEmpty()) {
+            boolean deleted = fileUploadService.deleteFile(product.getImagePath());
+            if (deleted) {
+                logger.info("🗑️ Imagem deletada: " + product.getImagePath());
+            }
+        }
+        
+        // 3️⃣ Deletar produto do banco
+        // Laravel: $product->delete();
+        // Spring Boot: productService.deleteById(id);
+        productService.deleteById(id);
+        
+        logger.info("✅ Produto deletado com sucesso! ID: " + id);
+        
+        // Laravel: return redirect()->route('products.index')->with('success', 'Produto deletado!');
+        redirectAttributes.addFlashAttribute("success", "✅ Produto deletado com sucesso!");
+        
+        return "redirect:/products";
     }
 }

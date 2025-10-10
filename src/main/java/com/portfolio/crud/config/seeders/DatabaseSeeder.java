@@ -11,6 +11,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.portfolio.crud.enums.Role;
 import com.portfolio.crud.model.Product;
 import com.portfolio.crud.model.User;
 import com.portfolio.crud.repository.ProductRepository;
@@ -75,9 +76,9 @@ public class DatabaseSeeder implements CommandLineRunner {
         logger.info("👥 Populando usuários...");
         
         List<User> users = Arrays.asList(
-            createUser("Administrador", "admin@example.com", "admin123", User.Role.ADMIN),
-            createUser("João Silva", "joao@example.com", "user123", User.Role.USER),
-            createUser("Maria Santos", "maria@example.com", "user123", User.Role.USER)
+            createUser("Administrador", "admin@example.com", "admin123", Role.ADMIN),
+            createUser("Gestor User", "gestor@example.com", "password", Role.GESTOR),
+            createUser("Funcionario User", "funcionario@example.com", "password", Role.FUNCIONARIO)
         );
 
         userRepository.saveAll(users);
@@ -121,7 +122,7 @@ public class DatabaseSeeder implements CommandLineRunner {
      * Factory method para criar usuário
      * Similar aos Factory do Laravel
      */
-    private User createUser(String name, String email, String password, User.Role role) {
+    private User createUser(String name, String email, String password, Role role) {
         User user = new User();
         user.setName(name);
         user.setEmail(email);

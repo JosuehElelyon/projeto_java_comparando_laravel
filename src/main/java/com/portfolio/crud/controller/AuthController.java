@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.portfolio.crud.enums.Role;
 import com.portfolio.crud.model.User;
 import com.portfolio.crud.repository.UserRepository;
 
@@ -115,6 +116,12 @@ public class AuthController {
     /**
      * Processar registro de usuário
      * Equivale ao método register() do Laravel
+     * 
+     * ⚠️ REGRA DE NEGÓCIO: Todos os usuários registrados pela tela de login
+     * recebem automaticamente a role FUNCIONARIO (perfil básico)
+     * 
+     * Comparação Laravel:
+     * $user->assignRole('funcionario');
      */
     @PostMapping("/register")
     public String register(
@@ -136,6 +143,11 @@ public class AuthController {
         try {
             // Criptografar senha - equivale ao Hash::make() do Laravel
             user.setPassword(passwordEncoder.encode(user.getPassword()));
+            
+            // 🔒 DEFINIR ROLE AUTOMATICAMENTE COMO FUNCIONARIO
+            // Usuários que se cadastram pela tela recebem o perfil básico
+            // Similar ao Laravel: $user->assignRole('funcionario')
+            user.setRole(Role.FUNCIONARIO);
             
             // Salvar usuário
             userRepository.save(user);

@@ -14,7 +14,8 @@ package com.portfolio.crud.dto;
  *   "description": "Smartphone premium com câmera de 50MP...",
  *   "price": 2999.99,
  *   "quantity": 15,
- *   "category": "ELETRONICOS"
+ *   "category": "ELETRONICOS",
+ *   "imagePath": "products/1699999999999_smartphone.jpg"
  * }
  * ════════════════════════════════════════════════════════════════
  * 
@@ -32,6 +33,7 @@ package com.portfolio.crud.dto;
  *             'price' => $this->price,
  *             'quantity' => $this->quantity,
  *             'category' => $this->category,
+ *             'image_path' => $this->image_path,
  *         ];
  *     }
  * }
@@ -49,14 +51,16 @@ package com.portfolio.crud.dto;
  *     String description,
  *     BigDecimal price,
  *     Integer quantity,
- *     String category
+ *     String category,
+ *     String imagePath
  * ) {}
  * 
  * // Uso no Controller:
  * List<ProductPublicDTO> dtos = products.stream()
  *     .map(p -> new ProductPublicDTO(
  *         p.getId(), p.getName(), p.getDescription(),
- *         p.getPrice(), p.getQuantity(), p.getCategory()
+ *         p.getPrice(), p.getQuantity(), p.getCategory(),
+ *         p.getImagePath()
  *     ))
  *     .collect(Collectors.toList());
  * ════════════════════════════════════════════════════════════════
@@ -74,7 +78,8 @@ public record ProductPublicDTO(
     String description,
     Double price,
     Integer quantity,
-    String category
+    String category,
+    String imagePath
 ) {
     /**
      * 📚 COMO USAR:
@@ -87,13 +92,15 @@ public record ProductPublicDTO(
      *     product.getDescription(),
      *     product.getPrice(),
      *     product.getQuantity(),
-     *     product.getCategory()
+     *     product.getCategory(),
+     *     product.getImagePath()
      * );
      * 
      * // Acessar dados
-     * System.out.println(dto.name());     // "Smartphone Samsung"
-     * System.out.println(dto.price());    // 2999.99
-     * System.out.println(dto.quantity()); // 15
+     * System.out.println(dto.name());      // "Smartphone Samsung"
+     * System.out.println(dto.price());     // 2999.99
+     * System.out.println(dto.quantity());  // 15
+     * System.out.println(dto.imagePath()); // "products/1699999999999_smartphone.jpg"
      */
     
     /**
@@ -114,5 +121,31 @@ public record ProductPublicDTO(
      */
     public boolean inStock() {
         return quantity != null && quantity > 0;
+    }
+    
+    /**
+     * 🖼️ Método customizado: URL completa da imagem
+     * 
+     * Exemplo:
+     * dto.imageUrl() -> "http://localhost:8080/uploads/products/1699999999999_smartphone.jpg"
+     * 
+     * 💡 Use isso no frontend para exibir a imagem:
+     * <img src={product.imageUrl()} alt={product.name()} />
+     */
+    public String imageUrl() {
+        if (imagePath == null || imagePath.isEmpty()) {
+            return null;
+        }
+        return "/uploads/" + imagePath;
+    }
+    
+    /**
+     * 🖼️ Método customizado: Verificar se tem imagem
+     * 
+     * Exemplo:
+     * dto.hasImage() -> true (se imagePath não é null)
+     */
+    public boolean hasImage() {
+        return imagePath != null && !imagePath.isEmpty();
     }
 }

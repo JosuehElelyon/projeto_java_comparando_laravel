@@ -1,344 +1,368 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Produtos - Java CRUD Portfolio</title>
+    <title>Product Management</title>
     
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+            --border-color: #bdc3c7;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--primary-color);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .page-header {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .page-header h1 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-header p {
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn-professional {
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-professional:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .table thead th {
+            border: none;
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            padding: 1rem;
+        }
+        
+        .table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .product-thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 2px solid var(--border-color);
+        }
+        
+        .no-image-placeholder {
+            width: 60px;
+            height: 60px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+            font-size: 1.5rem;
+        }
+        
+        .badge-stock {
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+        
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            margin: 0 0.2rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: #bdc3c7;
+            margin-bottom: 1rem;
+        }
+    </style>
 </head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
         <div class="container">
-            <a class="navbar-brand" th:href="@{/}">
-                <i class="bi bi-code-square"></i>
-                Java CRUD Portfolio
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-box-seam"></i> Java CRUD System
             </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/}">
-                            <i class="bi bi-house"></i> Início
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" th:href="@{/products}">
-                            <i class="bi bi-box"></i> Produtos
-                        </a>
-                    </li>
-                </ul>
-                
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://github.com/seu-usuario/java-crud-portfolio" target="_blank">
-                            <i class="bi bi-github"></i> GitHub
-                        </a>
-                    </li>
-                </ul>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/products"><i class="bi bi-box-seam"></i> Products</a>
+                <!-- 👑 Link Users - Só ADMIN vê -->
+                <a class="nav-link" href="/users" sec:authorize="hasRole('ADMIN')">
+                    <i class="bi bi-people-fill"></i> Users
+                </a>
+                <a class="nav-link" href="/profile"><i class="bi bi-person-circle"></i> Profile</a>
             </div>
         </div>
     </nav>
 
-    <!-- Mensagens Flash -->
-    <div class="container mt-3">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="bi bi-grid-3x3-gap"></i> Product Management</h1>
+            <p>Manage your product inventory</p>
+            
+            <div class="d-flex gap-2">
+                <a href="/products/new" class="btn btn-success btn-professional">
+                    <i class="bi bi-plus-circle"></i> New Product
+                </a>
+                <a href="/" class="btn btn-secondary btn-professional">
+                    <i class="bi bi-house"></i> Home
+                </a>
+            </div>
+        </div>
+        
+        <!-- Alert Messages -->
         <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle"></i>
-            <span th:text="${success}"></span>
+            <i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         
         <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-circle"></i>
-            <span th:text="${error}"></span>
+            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
-    </div>
 
-    <div class="container my-4">
-        <!-- Cabeçalho -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h2 mb-0">
-                    <i class="bi bi-box text-primary"></i>
-                    Gerenciar Produtos
-                </h1>
-                <p class="text-muted mb-0">Sistema CRUD completo com Spring Boot</p>
-            </div>
-            <a th:href="@{/products/create}" class="btn btn-success">
-                <i class="bi bi-plus-circle"></i>
-                Novo Produto
+        <!-- Products Table -->
+        <div th:if="${#lists.isEmpty(products)}" class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h3>No Products Found</h3>
+            <p class="text-muted">Start by creating your first product.</p>
+            <a href="/products/new" class="btn btn-primary btn-professional mt-3">
+                <i class="bi bi-plus-circle"></i> Create Product
             </a>
         </div>
-
-        <!-- Filtros e Busca -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="card-title mb-0">
-                    <i class="bi bi-funnel"></i>
-                    Filtros e Busca
-                </h5>
-            </div>
-            <div class="card-body">
-                <form th:action="@{/products}" method="get" class="row g-3">
-                    <div class="col-md-6">
-                        <label for="search" class="form-label">Buscar por nome ou descrição</label>
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-search"></i>
-                            </span>
-                            <input type="text" class="form-control" id="search" name="search" 
-                                   th:value="${search}" placeholder="Digite sua busca...">
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-4">
-                        <label for="category" class="form-label">Filtrar por categoria</label>
-                        <select class="form-select" id="category" name="category">
-                            <option value="">Todas as categorias</option>
-                            <option th:each="cat : ${categories}" 
-                                    th:value="${cat}" 
-                                    th:text="${cat}"
-                                    th:selected="${cat == category}">
-                            </option>
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-2 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-search"></i>
-                            Filtrar
-                        </button>
-                    </div>
-                </form>
-                
-                <!-- Limpar filtros -->
-                <div class="mt-3" th:if="${search != null or category != null}">
-                    <a th:href="@{/products}" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-x-circle"></i>
-                        Limpar Filtros
-                    </a>
-                    <span class="text-muted ms-2">
-                        Filtros ativos:
-                        <span th:if="${search != null}" class="badge bg-info ms-1">
-                            Busca: <span th:text="${search}"></span>
-                        </span>
-                        <span th:if="${category != null}" class="badge bg-warning ms-1">
-                            Categoria: <span th:text="${category}"></span>
-                        </span>
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Lista de Produtos -->
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">
-                    Lista de Produtos
-                </h5>
-                <span class="badge bg-primary" th:text="${#lists.size(products)} + ' produto(s)'"></span>
-            </div>
-            
-            <div class="card-body p-0">
-                <!-- Tabela para telas maiores -->
-                <div class="table-responsive d-none d-md-block">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>ID</th>
-                                <th>Nome</th>
-                                <th>Categoria</th>
-                                <th>Preço</th>
-                                <th>Estoque</th>
-                                <th>Status</th>
-                                <th width="200">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:if="${#lists.isEmpty(products)}">
-                                <td colspan="7" class="text-center py-4 text-muted">
-                                    <i class="bi bi-inbox display-4 d-block mb-2"></i>
-                                    Nenhum produto encontrado
-                                    <br>
-                                    <a th:href="@{/products/create}" class="btn btn-primary btn-sm mt-2">
-                                        <i class="bi bi-plus-circle"></i>
-                                        Adicionar Primeiro Produto
-                                    </a>
-                                </td>
-                            </tr>
-                            
-                            <tr th:each="product : ${products}">
-                                <td>
-                                    <strong th:text="${product.id}"></strong>
-                                </td>
-                                <td>
-                                    <div>
-                                        <strong th:text="${product.name}"></strong>
-                                        <br>
-                                        <small class="text-muted" th:text="${#strings.abbreviate(product.description, 50)}"></small>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary" th:text="${product.category}"></span>
-                                </td>
-                                <td>
-                                    <strong class="text-success">
-                                        R$ <span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}"></span>
-                                    </strong>
-                                </td>
-                                <td>
-                                    <span th:text="${product.quantity}"></span>
-                                    <small class="text-muted">un.</small>
-                                </td>
-                                <td>
-                                    <span th:if="${product.quantity > 0}" class="badge bg-success">
-                                        <i class="bi bi-check-circle"></i> Em Estoque
-                                    </span>
-                                    <span th:if="${product.quantity == 0}" class="badge bg-warning">
-                                        <i class="bi bi-exclamation-triangle"></i> Sem Estoque
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="btn-group" role="group">
-                                        <a th:href="@{/products/{id}(id=${product.id})}" 
-                                           class="btn btn-sm btn-outline-info" title="Visualizar">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                        <a th:href="@{/products/{id}/edit(id=${product.id})}" 
-                                           class="btn btn-sm btn-outline-primary" title="Editar">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
-                                        <button type="button" class="btn btn-sm btn-outline-danger" 
-                                                title="Excluir"
-                                                th:attr="data-product-id=${product.id},data-product-name=${product.name}"
-                                                onclick="confirmDelete(this.getAttribute('data-product-id'), this.getAttribute('data-product-name'))">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                
-                <!-- Cards para telas menores -->
-                <div class="d-md-none">
-                    <div th:if="${#lists.isEmpty(products)}" class="text-center py-4 text-muted">
-                        <i class="bi bi-inbox display-4 d-block mb-2"></i>
-                        Nenhum produto encontrado
-                        <br>
-                        <a th:href="@{/products/create}" class="btn btn-primary btn-sm mt-2">
-                            <i class="bi bi-plus-circle"></i>
-                            Adicionar Primeiro Produto
-                        </a>
-                    </div>
-                    
-                    <div th:each="product : ${products}" class="card mb-3 mx-3">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h6 class="card-title mb-0" th:text="${product.name}"></h6>
-                                <span class="badge bg-secondary" th:text="${product.category}"></span>
-                            </div>
-                            
-                            <p class="card-text text-muted small mb-2" 
-                               th:text="${#strings.abbreviate(product.description, 80)}"></p>
-                            
-                            <div class="row text-center mb-3">
-                                <div class="col-4">
-                                    <small class="text-muted">Preço</small>
-                                    <div class="text-success fw-bold">
-                                        R$ <span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}"></span>
-                                    </div>
+        
+        <div th:unless="${#lists.isEmpty(products)}" class="table-container">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products}">
+                            <!-- Image -->
+                            <td>
+                                <img th:if="${product.imagePath}" 
+                                     th:src="@{/uploads/{path}(path=${product.imagePath})}" 
+                                     class="product-thumbnail" 
+                                     th:alt="${product.name}">
+                                <div th:unless="${product.imagePath}" class="no-image-placeholder">
+                                    <i class="bi bi-image"></i>
                                 </div>
-                                <div class="col-4">
-                                    <small class="text-muted">Estoque</small>
-                                    <div th:text="${product.quantity} + ' un.'"></div>
-                                </div>
-                                <div class="col-4">
-                                    <small class="text-muted">Status</small>
-                                    <div>
-                                        <span th:if="${product.quantity > 0}" class="badge bg-success">
-                                            <i class="bi bi-check-circle"></i>
-                                        </span>
-                                        <span th:if="${product.quantity == 0}" class="badge bg-warning">
-                                            <i class="bi bi-exclamation-triangle"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                            </td>
                             
-                            <div class="d-flex gap-2">
+                            <!-- Product Name -->
+                            <td>
+                                <strong th:text="${product.name}">Product Name</strong>
+                            </td>
+                            
+                            <!-- Category -->
+                            <td>
+                                <span class="badge bg-secondary" th:text="${product.category}">Category</span>
+                            </td>
+                            
+                            <!-- Price -->
+                            <td>
+                                <strong class="text-success">
+                                    R$ <span th:text="${#numbers.formatDecimal(product.price, 1, 'COMMA', 2, 'POINT')}">0,00</span>
+                                </strong>
+                            </td>
+                            
+                            <!-- Stock -->
+                            <td>
+                                <span th:text="${product.quantity}">0</span> units
+                            </td>
+                            
+                            <!-- Status Badge -->
+                            <td>
+                                <span class="badge badge-stock"
+                                      th:classappend="${product.quantity > 10} ? 'bg-success' : (${product.quantity > 0} ? 'bg-warning text-dark' : 'bg-danger')"
+                                      th:text="${product.quantity > 10} ? 'In Stock' : (${product.quantity > 0} ? 'Low Stock' : 'Out of Stock')">
+                                </span>
+                            </td>
+                            
+                            <!-- Actions -->
+                            <td class="text-end">
+                                <!-- 👁️ Ver - Todos podem ver -->
                                 <a th:href="@{/products/{id}(id=${product.id})}" 
-                                   class="btn btn-sm btn-outline-info flex-fill">
-                                    <i class="bi bi-eye"></i> Ver
+                                   class="btn btn-sm btn-info btn-action text-white"
+                                   title="View Details">
+                                    <i class="bi bi-eye"></i>
                                 </a>
+                                
+                                <!-- ✏️ Editar - Todos podem editar -->
                                 <a th:href="@{/products/{id}/edit(id=${product.id})}" 
-                                   class="btn btn-sm btn-outline-primary flex-fill">
-                                    <i class="bi bi-pencil"></i> Editar
+                                   class="btn btn-sm btn-warning btn-action"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
                                 </a>
-                                <button type="button" class="btn btn-sm btn-outline-danger flex-fill"
+                                
+                                <!-- 🗑️ Deletar - SÓ ADMIN e GESTOR veem este botão -->
+                                <!-- Laravel: @can('delete', $product) ou @role('admin|gestor') -->
+                                <button type="button"
+                                        class="btn btn-sm btn-danger btn-action"
+                                        title="Delete"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal"
                                         th:attr="data-product-id=${product.id},data-product-name=${product.name}"
-                                        onclick="confirmDelete(this.getAttribute('data-product-id'), this.getAttribute('data-product-name'))">
-                                    <i class="bi bi-trash"></i> Excluir
+                                        sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">
+                                    <i class="bi bi-trash"></i>
                                 </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
+        
     </div>
-
-    <!-- Modal de Confirmação de Exclusão -->
-    <div class="modal fade" id="deleteModal" tabindex="-1">
-        <div class="modal-dialog">
+    
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="bi bi-exclamation-triangle text-danger"></i>
-                        Confirmar Exclusão
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel">
+                        <i class="bi bi-exclamation-triangle"></i> Confirm Deletion
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Tem certeza que deseja excluir o produto <strong id="productName"></strong>?</p>
-                    <p class="text-muted small mb-0">Esta ação não pode ser desfeita.</p>
+                    <div class="text-center mb-3">
+                        <i class="bi bi-trash" style="font-size: 3rem; color: var(--danger-color);"></i>
+                    </div>
+                    <p class="lead text-center mb-3">Are you sure you want to delete this product?</p>
+                    <div class="alert alert-warning">
+                        <strong><i class="bi bi-box"></i> Product:</strong>
+                        <span id="productNameDisplay"></span>
+                        <br>
+                        <small class="text-muted">
+                            <i class="bi bi-exclamation-circle"></i> This action cannot be undone.
+                        </small>
+                    </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer justify-content-center">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i>
-                        Cancelar
+                        <i class="bi bi-x-circle"></i> Cancel
                     </button>
                     <form id="deleteForm" method="post" style="display: inline;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <button type="submit" class="btn btn-danger">
-                            <i class="bi bi-trash"></i>
-                            Excluir Produto
+                            <i class="bi bi-trash"></i> Yes, Delete
                         </button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-
+    
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
+    <!-- Delete Modal Script -->
     <script>
-        function confirmDelete(productId, productName) {
-            document.getElementById('productName').textContent = productName;
-            document.getElementById('deleteForm').action = '/products/' + productId + '/delete';
+        // Captura evento quando modal é aberto
+        document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
+            // Botão que acionou a modal
+            const button = event.relatedTarget;
             
-            const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-            deleteModal.show();
-        }
+            // Extrai dados do produto
+            const productId = button.getAttribute('data-product-id');
+            const productName = button.getAttribute('data-product-name');
+            
+            // Atualiza o conteúdo da modal
+            document.getElementById('productNameDisplay').textContent = productName;
+            
+            // Atualiza a action do form
+            const deleteForm = document.getElementById('deleteForm');
+            deleteForm.action = '/products/' + productId + '/delete';
+        });
     </script>
 </body>
 </html>

@@ -1,8 +1,19 @@
 package com.portfolio.crud.model;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  * Model Product - Similar aos Models do Laravel
@@ -49,6 +60,12 @@ public class Product {
     @NotBlank(message = "Categoria é obrigatória")
     @Column(nullable = false, length = 50)
     private String category;
+    
+    // 🖼️ Campo para armazenar o caminho da imagem
+    // Laravel: $table->string('image')->nullable();
+    // Spring Boot: @Column(nullable = true)
+    @Column(name = "image_path", length = 255, nullable = true)
+    private String imagePath;
     
     // Timestamps - similar ao $timestamps do Laravel
     @Column(name = "created_at", nullable = false)
@@ -127,6 +144,15 @@ public class Product {
         this.category = category;
     }
     
+    // 🖼️ Getters e Setters para imagePath
+    public String getImagePath() {
+        return imagePath;
+    }
+    
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+    
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -153,6 +179,7 @@ public class Product {
                 ", price=" + price +
                 ", quantity=" + quantity +
                 ", category='" + category + '\'' +
+                ", imagePath='" + imagePath + '\'' +
                 ", createdAt=" + createdAt +
                 ", updatedAt=" + updatedAt +
                 '}';

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit} ? 'Edit Product' : 'Create Product'">Product Form</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --light-bg: #ecf0f1;
+            --border-color: #bdc3c7;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--primary-color);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .page-header {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .form-container {
+            background: white;
+            border-radius: 8px;
+            padding: 2.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.75rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.15);
+        }
+        
+        #imagePreview {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-top: 1rem;
+        }
+        
+        .current-image {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-professional {
+            padding: 0.75rem 2rem;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-professional:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .section-divider {
+            border-top: 2px solid var(--border-color);
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-box-seam"></i> Java CRUD System
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 th:text="${isEdit} ? 'Edit Product' : 'Create New Product'">Form</h1>
+                    <p class="text-muted mb-0" th:text="${isEdit} ? 'Update product information' : 'Fill in the details to create a new product'">Subtitle</p>
+                </div>
+                <div>
+                    <a href="/products" class="btn btn-secondary btn-professional">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Error Message -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <!-- 
+        ═══════════════════════════════════════════════════════════
+        🎓 COMPARAÇÃO LARAVEL VS SPRING BOOT - FORMULÁRIO COM UPLOAD
+        ═══════════════════════════════════════════════════════════
+        
+        LARAVEL (Blade):
+        <form action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            
+            <input type="text" name="name" value="{{ old('name', $product->name) }}" required>
+            @error('name')
+                <div class="alert alert-danger">{{ $message }}</div>
+            @enderror
+            
+            <input type="file" name="image" accept="image/*">
+            @if($product->image)
+                <img src="{{ asset('storage/' . $product->image) }}" width="100">
+            @endif
+            
+            <button type="submit">Salvar</button>
+        </form>
+        
+        SPRING BOOT (Thymeleaf):
+        <form th:action="@{/products}" method="post" enctype="multipart/form-data" th:object="${product}">
+            
+            <input type="text" th:field="*{name}" required>
+            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="alert alert-danger"></div>
+            
+            <input type="file" name="imageFile" accept="image/*">
+            <img th:if="${product.imagePath}" th:src="@{/uploads/{path}(path=${product.imagePath})}">
+            
+            <button type="submit">Salvar</button>
+        </form>
+        
+        💡 DIFERENÇAS:
+        - Laravel: @csrf → Spring: CSRF já incluído automaticamente (se não desabilitado)
+        - Laravel: value="{{ old('name', $product->name) }}" → Spring: th:field="*{name}" (preenche automaticamente)
+        - Laravel: @error('name') → Spring: th:errors="*{name}"
+        - Laravel: route('products.store') → Spring: th:action="@{/products}"
+        - Laravel: enctype="multipart/form-data" → Spring: IGUAL (obrigatório para upload)
+        ═══════════════════════════════════════════════════════════
+        -->
+        
+        <!-- Form -->
+        <div class="form-container">
+            <form th:action="${isEdit} ? @{/products/{id}(id=${product.id})} : @{/products}" 
+                  method="post" 
+                  enctype="multipart/form-data" 
+                  th:object="${product}">
+                
+                <h5 class="mb-4"><i class="bi bi-info-circle"></i> Product Information</h5>
+                
+                <!-- Product Name -->
+                <div class="mb-4">
+                    <label for="name" class="form-label">
+                        <i class="bi bi-tag"></i> Product Name *
+                    </label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="name" 
+                           th:field="*{name}" 
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+                           required 
+                           placeholder="e.g., Dell Inspiron 15 Laptop">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                </div>
+                
+                <!-- Category -->
+                <div class="mb-4">
+                    <label for="category" class="form-label">
+                        <i class="bi bi-folder"></i> Category *
+                    </label>
+                    <select class="form-select" 
+                            id="category" 
+                            th:field="*{category}" 
+                            th:classappend="${#fields.hasErrors('category')} ? 'is-invalid' : ''"
+                            required>
+                        <option value="">Select a category...</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Books">Books</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Food">Food</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Tools">Tools</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Others">Others</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <!-- Price -->
+                            <div class="mb-4">
+                                <label for="price" class="form-label">
+                                    <i class="bi bi-currency-dollar"></i> Price (R$) *
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="price" 
+                                       th:field="*{price}" 
+                                       th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''"
+                                       step="0.01" 
+                                       min="0" 
+                                       required 
+                                       placeholder="0.00">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <!-- Quantity -->
+                            <div class="mb-4">
+                                <label for="quantity" class="form-label">
+                                    <i class="bi bi-box"></i> Stock Quantity *
+                                </label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="quantity" 
+                                       th:field="*{quantity}" 
+                                       th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid' : ''"
+                                       min="0" 
+                                       required 
+                                       placeholder="0">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-text-paragraph"></i> Description (Optional)
+                        </label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  th:field="*{description}" 
+                                  rows="4" 
+                                  placeholder="Describe the key features of the product..."></textarea>
+                    </div>
+                    
+                    <div class="section-divider"></div>
+                    
+                    <h5 class="mb-4"><i class="bi bi-image"></i> Product Image</h5>
+                    
+                    <!-- Current Image (if editing) -->
+                    <div th:if="${isEdit != null and isEdit == true and product.imagePath != null}" class="mb-3">
+                        <p class="text-muted mb-2">Current Image:</p>
+                        <img th:src="@{/uploads/{path}(path=${product.imagePath})}" 
+                             class="current-image" 
+                             alt="Current product image">
+                        <p class="text-muted mt-2 small">Upload a new image to replace the current one</p>
+                    </div>
+                    
+                    <!-- File Input for CREATE (required) -->
+                    <input th:if="${isEdit == null or isEdit == false}"
+                           type="file" 
+                           class="form-control" 
+                           id="imageFile" 
+                           name="imageFile" 
+                           accept="image/jpeg,image/png,image/gif,image/webp"
+                           onchange="previewImage(event)"
+                           required>
+                    
+                    <!-- File Input for EDIT (optional) -->
+                    <input th:if="${isEdit == true}"
+                           type="file" 
+                           class="form-control" 
+                           id="imageFile" 
+                           name="imageFile" 
+                           accept="image/jpeg,image/png,image/gif,image/webp"
+                           onchange="previewImage(event)">
+                    
+                    <small class="form-text text-muted d-block mt-2">
+                        Accepted formats: JPG, PNG, GIF, WEBP | Max size: 5 MB
+                        <span th:if="${isEdit == null or isEdit == false}"> | Required for new products</span>
+                    </small>
+                    
+                    <!-- Image Preview -->
+                    <div id="imagePreviewContainer" style="display: none;" class="mt-3">
+                        <p class="text-success small">New Image Selected:</p>
+                        <img id="imagePreview" alt="Image preview">
+                    </div>
+                
+                    <div class="section-divider"></div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success btn-professional flex-grow-1">
+                            <i class="bi bi-check-circle"></i> 
+                            <span th:text="${isEdit} ? 'Update Product' : 'Create Product'">Save</span>
+                        </button>
+                        
+                        <a href="/products" class="btn btn-secondary btn-professional">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                    
+                </form>
+        </div>
+    
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Image Preview Script -->
+    <script>
+        function previewImage(event) {
+            const file = event.target.files[0];
+            
+            if (file) {
+                // Validate size (5MB)
+                const maxSize = 5 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    alert('Image too large! Maximum size: 5 MB\nFile size: ' + (file.size / 1024 / 1024).toFixed(2) + ' MB');
+                    event.target.value = '';
+                    return;
+                }
+                
+                // Validate type
+                const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Invalid image format! Accepted: JPG, PNG, GIF, WEBP');
+                    event.target.value = '';
+                    return;
+                }
+                
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>

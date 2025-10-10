@@ -72,7 +72,7 @@
                             <li><a class="dropdown-item" th:href="@{/products}">
                                 <i class="bi bi-box me-2"></i>Gerenciar Produtos
                             </a></li>
-                            <li><a class="dropdown-item" href="#" sec:authorize="hasRole('ADMIN')">
+                            <li><a class="dropdown-item" th:href="@{/users}" sec:authorize="hasRole('ADMIN')">
                                 <i class="bi bi-gear me-2"></i>Administração
                             </a></li>
                             <li><hr class="dropdown-divider"></li>
@@ -99,7 +99,7 @@
                     </li>
                     
                     <li class="nav-item">
-                        <a class="nav-link" href="https://github.com/seu-usuario/java-crud-portfolio" target="_blank">
+                        <a class="nav-link" href="https://github.com/JosuehElelyon/projeto_java_comparando_laravel" target="_blank">
                             <i class="bi bi-github"></i> GitHub
                         </a>
                     </li>
@@ -124,9 +124,6 @@
             <div class="d-flex justify-content-center gap-3">
                 <a th:href="@{/products}" class="btn btn-light btn-lg">
                     <i class="bi bi-box"></i> Ver Produtos
-                </a>
-                <a href="https://github.com/seu-usuario/java-crud-portfolio" target="_blank" class="btn btn-outline-light btn-lg">
-                    <i class="bi bi-github"></i> Ver Código
                 </a>
             </div>
         </div>
@@ -178,79 +175,169 @@
             </div>
             
             <div class="row">
+                <!-- 🏗️ Arquitetura MVC -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card feature-card h-100 border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <i class="bi bi-layers text-primary display-4 mb-3"></i>
                             <h5 class="card-title">Arquitetura MVC</h5>
                             <p class="card-text">
-                                Separação clara entre Model, View e Controller, 
-                                seguindo as melhores práticas do Spring Boot.
+                                Separação clara entre Model, View e Controller. 
+                                Padrão Service Layer e Repository Pattern implementados.
                             </p>
                         </div>
                     </div>
                 </div>
                 
+                <!-- 🔐 Spring Security -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card feature-card h-100 border-0 shadow-sm">
                         <div class="card-body text-center p-4">
-                            <i class="bi bi-database text-success display-4 mb-3"></i>
+                            <i class="bi bi-shield-lock text-danger display-4 mb-3"></i>
+                            <h5 class="card-title">Spring Security</h5>
+                            <p class="card-text">
+                                Sistema completo de autenticação e autorização com 3 perfis de usuário:
+                                ADMIN, GESTOR e FUNCIONARIO.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 👥 Sistema de Roles -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-people text-success display-4 mb-3"></i>
+                            <h5 class="card-title">Controle de Permissões</h5>
+                            <p class="card-text">
+                                3 camadas de segurança: Route (SecurityConfig), Controller (@PreAuthorize) 
+                                e View (sec:authorize).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 💾 JPA & Hibernate -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-database text-info display-4 mb-3"></i>
                             <h5 class="card-title">JPA & Hibernate</h5>
                             <p class="card-text">
-                                Mapeamento objeto-relacional com Spring Data JPA,
-                                repositories e queries customizadas.
+                                Mapeamento objeto-relacional com Spring Data JPA. 
+                                Repositories customizados e queries nativas.
                             </p>
                         </div>
                     </div>
                 </div>
                 
+                <!-- 📧 Sistema de Email -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card feature-card h-100 border-0 shadow-sm">
                         <div class="card-body text-center p-4">
-                            <i class="bi bi-shield-check text-warning display-4 mb-3"></i>
-                            <h5 class="card-title">Validações</h5>
+                            <i class="bi bi-envelope text-warning display-4 mb-3"></i>
+                            <h5 class="card-title">Envio de Emails</h5>
                             <p class="card-text">
-                                Validações server-side com Bean Validation,
-                                tratamento de erros e mensagens personalizadas.
+                                JavaMailSender configurado para recuperação de senha 
+                                e notificações do sistema.
                             </p>
                         </div>
                     </div>
                 </div>
                 
+                <!-- 🖼️ Upload de Arquivos -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-cloud-upload text-primary display-4 mb-3"></i>
+                            <h5 class="card-title">Upload de Imagens</h5>
+                            <p class="card-text">
+                                Sistema completo de upload de imagens com validação de tipo 
+                                e tamanho. Armazenamento local otimizado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ✅ Validações -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-check-circle text-success display-4 mb-3"></i>
+                            <h5 class="card-title">Bean Validation</h5>
+                            <p class="card-text">
+                                Validações server-side com anotações @Valid, @NotNull, 
+                                @Size, @Email e mensagens personalizadas.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 🔍 Busca e Filtros -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card feature-card h-100 border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <i class="bi bi-search text-info display-4 mb-3"></i>
-                            <h5 class="card-title">Busca e Filtros</h5>
+                            <h5 class="card-title">Busca Avançada</h5>
                             <p class="card-text">
-                                Sistema de busca por nome, categoria e
-                                filtros avançados com queries dinâmicas.
+                                Sistema de busca por múltiplos critérios com queries dinâmicas 
+                                e filtros por categoria.
                             </p>
                         </div>
                     </div>
                 </div>
                 
+                <!-- 🎨 Thymeleaf Templates -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-file-code text-warning display-4 mb-3"></i>
+                            <h5 class="card-title">Thymeleaf Engine</h5>
+                            <p class="card-text">
+                                Templates server-side rendering com Thymeleaf. 
+                                Fragmentos reutilizáveis e layouts organizados.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 📱 Design Responsivo -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card feature-card h-100 border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <i class="bi bi-phone text-danger display-4 mb-3"></i>
                             <h5 class="card-title">Design Responsivo</h5>
                             <p class="card-text">
-                                Interface moderna com Bootstrap 5,
-                                totalmente responsiva e mobile-first.
+                                Interface moderna com Bootstrap 5 e Bootstrap Icons. 
+                                Totalmente responsiva e mobile-first.
                             </p>
                         </div>
                     </div>
                 </div>
                 
+                <!-- 🔌 API REST -->
                 <div class="col-lg-4 col-md-6 mb-4">
                     <div class="card feature-card h-100 border-0 shadow-sm">
                         <div class="card-body text-center p-4">
                             <i class="bi bi-api text-primary display-4 mb-3"></i>
                             <h5 class="card-title">API REST</h5>
                             <p class="card-text">
-                                Endpoints REST para integração,
-                                retornando dados em formato JSON.
+                                Endpoints REST públicos e privados com CORS configurado. 
+                                Retorna dados em JSON para integração.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 🚀 GraphQL -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card feature-card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-diagram-3 text-success display-4 mb-3"></i>
+                            <h5 class="card-title">GraphQL API</h5>
+                            <p class="card-text">
+                                API GraphQL implementada com Spring GraphQL. 
+                                Queries flexíveis e eficientes para consultas customizadas.
                             </p>
                         </div>
                     </div>
@@ -274,13 +361,21 @@
                     <div class="d-flex flex-wrap justify-content-center">
                         <span class="tech-badge"><strong>Java 17</strong> - LTS</span>
                         <span class="tech-badge"><strong>Spring Boot 3.2</strong> - Framework</span>
+                        <span class="tech-badge"><strong>Spring Security</strong> - Autenticação</span>
                         <span class="tech-badge"><strong>Spring Data JPA</strong> - ORM</span>
+                        <span class="tech-badge"><strong>Hibernate</strong> - JPA Provider</span>
                         <span class="tech-badge"><strong>Thymeleaf</strong> - Template Engine</span>
                         <span class="tech-badge"><strong>Bootstrap 5</strong> - CSS Framework</span>
+                        <span class="tech-badge"><strong>Bootstrap Icons</strong> - Ícones</span>
                         <span class="tech-badge"><strong>H2 Database</strong> - Desenvolvimento</span>
                         <span class="tech-badge"><strong>MySQL</strong> - Produção</span>
                         <span class="tech-badge"><strong>Maven</strong> - Build Tool</span>
                         <span class="tech-badge"><strong>Bean Validation</strong> - Validações</span>
+                        <span class="tech-badge"><strong>JavaMailSender</strong> - Emails</span>
+                        <span class="tech-badge"><strong>Spring GraphQL</strong> - API GraphQL</span>
+                        <span class="tech-badge"><strong>BCrypt</strong> - Criptografia</span>
+                        <span class="tech-badge"><strong>Lombok</strong> - Produtividade</span>
+                        <span class="tech-badge"><strong>SLF4J</strong> - Logging</span>
                     </div>
                 </div>
             </div>
@@ -298,10 +393,7 @@
                 <a th:href="@{/products}" class="btn btn-primary btn-lg">
                     <i class="bi bi-box"></i> Gerenciar Produtos
                 </a>
-                <a th:href="@{/products/create}" class="btn btn-success btn-lg">
-                    <i class="bi bi-plus-circle"></i> Adicionar Produto
-                </a>
-                <a href="https://github.com/seu-usuario/java-crud-portfolio" target="_blank" class="btn btn-outline-dark btn-lg">
+                <a href="https://github.com/JosuehElelyon/projeto_java_comparando_laravel" target="_blank" class="btn btn-outline-dark btn-lg">
                     <i class="bi bi-github"></i> Ver no GitHub
                 </a>
             </div>
@@ -318,10 +410,10 @@
                 <small>
                     Desenvolvido com ❤️ usando Spring Boot, Thymeleaf e Bootstrap
                     <br>
-                    <a href="https://linkedin.com/in/seu-perfil" target="_blank" class="text-white me-3">
+                    <a href="www.linkedin.com/in/josueh-elelyon-5107ab13a" target="_blank" class="text-white me-3">
                         <i class="bi bi-linkedin"></i> LinkedIn
                     </a>
-                    <a href="https://github.com/seu-usuario" target="_blank" class="text-white">
+                    <a href="https://github.com/JosuehElelyon/projeto_java_comparando_laravel" target="_blank" class="text-white">
                         <i class="bi bi-github"></i> GitHub
                     </a>
                 </small>

@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -30,6 +31,7 @@ import com.portfolio.crud.service.UserService;
  */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity // 🔐 Habilita @PreAuthorize nos controllers (Laravel: Gates e Policies)
 public class SecurityConfig {
     
     @Autowired
@@ -39,8 +41,11 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(authorize -> authorize
-                // ✅ Rotas públicas que NÃO precisam de autenticação
+                // ═══════════════════════════════════════════════════════════════
+                // ✅ ROTAS PÚBLICAS (não precisam de login)
+                // ═══════════════════════════════════════════════════════════════
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                .requestMatchers("/uploads/**").permitAll() // 📸 UPLOAD de imagens dos produtos
                 .requestMatchers("/api-tester.html").permitAll() // 🧪 Testador de APIs
                 .requestMatchers("/auth/register").permitAll() // 🔥 GET e POST de registro
                 .requestMatchers("/auth/login", "/auth/process-login").permitAll()
@@ -50,6 +55,25 @@ public class SecurityConfig {
                 .requestMatchers("/api/public/**").permitAll() // 🌐 APIs PÚBLICAS (REST e GraphQL)
                 .requestMatchers("/graphql").permitAll() // 🎯 GraphQL endpoint (use /api-tester.html)
                 .requestMatchers("/auth/test-password").permitAll() // 🧪 ENDPOINT DE TESTE - REMOVER EM PRODUÇÃO
+                
+                // ═══════════════════════════════════════════════════════════════
+                // 👑 ROTAS EXCLUSIVAS PARA ADMIN
+                // ═══════════════════════════════════════════════════════════════
+                // Laravel: Route::middleware(['auth', 'role:admin'])->group(...)
+                .requestMatchers("/users/**").hasRole("ADMIN") // 👥 Gerenciar usuários
+                
+                // ═══════════════════════════════════════════════════════════════
+                // 👔 ROTAS PARA ADMIN E GESTOR (podem deletar produtos)
+                // ═══════════════════════════════════════════════════════════════
+                // Laravel: Route::middleware(['auth', 'role:admin|gestor'])->group(...)
+                .requestMatchers("/products/*/delete").hasAnyRole("ADMIN", "GESTOR")
+                
+                // ═══════════════════════════════════════════════════════════════
+                // 🔒 ROTAS AUTENTICADAS (qualquer usuário logado)
+                // ═══════════════════════════════════════════════════════════════
+                // Laravel: Route::middleware('auth')->group(...)
+                .requestMatchers("/products/**").authenticated() // Ver, criar, editar produtos
+                .requestMatchers("/").authenticated() // Home
                 
                 // 🔒 Todas as outras rotas exigem autenticação
                 .anyRequest().authenticated()

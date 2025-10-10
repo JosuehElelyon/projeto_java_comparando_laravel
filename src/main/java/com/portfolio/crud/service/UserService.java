@@ -1,5 +1,8 @@
 package com.portfolio.crud.service;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -87,5 +90,29 @@ public class UserService implements UserDetailsService {
      */
     public User save(User user) {
         return userRepository.save(user);
+    }
+    
+    /**
+     * Listar todos os usuários
+     * Equivale ao User::all() do Laravel
+     */
+    public List<User> findAll() {
+        return userRepository.findAll();
+    }
+    
+    /**
+     * Buscar usuário por ID
+     * Equivale ao User::find($id) do Laravel
+     */
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+    
+    /**
+     * Deletar usuário por ID
+     * Equivale ao User::destroy($id) do Laravel
+     */
+    public void delete(Long id) {
+        userRepository.deleteById(id);
     }
 }

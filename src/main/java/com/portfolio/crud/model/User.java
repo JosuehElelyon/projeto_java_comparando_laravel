@@ -8,6 +8,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.portfolio.crud.enums.Role;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -59,7 +61,7 @@ public class User implements UserDetails {
     
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Role role = Role.USER;
+    private Role role = Role.FUNCIONARIO; // Perfil padrão: FUNCIONARIO
     
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -73,11 +75,6 @@ public class User implements UserDetails {
     
     @Column(name = "reset_token_expiry")
     private LocalDateTime resetTokenExpiry;
-    
-    // Enum para roles (equivalente aos roles do Laravel)
-    public enum Role {
-        USER, ADMIN
-    }
     
     // Construtores
     public User() {

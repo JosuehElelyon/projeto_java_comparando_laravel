@@ -1,0 +1,250 @@
+# ════════════════════════════════════════════════════════════════
+# 🎯 GRAPHQL SCHEMA - Definição dos Tipos e Queries
+# ════════════════════════════════════════════════════════════════
+#
+# 📚 O que é um Schema GraphQL?
+# - Define a estrutura dos dados disponíveis na API
+# - Similar a uma "interface" ou "contrato" da API
+# - Cliente pode escolher EXATAMENTE quais campos quer
+#
+# 💡 COMPARAÇÃO COM REST:
+#
+# REST API:
+# GET /api/users -> Retorna TUDO (id, name, email, created_at, etc)
+#
+# GraphQL:
+# query {
+#   users {
+#     name      <- Só pede name e email
+#     email
+#   }
+# }
+# Retorna APENAS name e email!
+#
+# ════════════════════════════════════════════════════════════════
+
+# ════════════════════════════════════════════════════════════════
+# 📦 TIPO: User (Usuário)
+# ════════════════════════════════════════════════════════════════
+"""
+Representa um usuário do sistema
+
+🔑 Campos disponíveis:
+- id: Identificador único
+- name: Nome completo
+- email: Email do usuário
+"""
+type User {
+    id: ID!
+    name: String!
+    email: String!
+}
+
+# ════════════════════════════════════════════════════════════════
+# 📦 TIPO: Product (Produto)
+# ════════════════════════════════════════════════════════════════
+"""
+Representa um produto no catálogo
+
+🔑 Campos disponíveis:
+- id: Identificador único
+- name: Nome do produto
+- description: Descrição detalhada
+- price: Preço (formato decimal)
+- quantity: Quantidade em estoque
+- category: Categoria do produto
+"""
+type Product {
+    id: ID!
+    name: String!
+    description: String
+    price: Float!
+    quantity: Int!
+    category: String!
+}
+
+# ════════════════════════════════════════════════════════════════
+# 📦 TIPO: Address (Endereço via CEP)
+# ════════════════════════════════════════════════════════════════
+"""
+Representa um endereço consultado via ViaCEP
+
+🔑 Campos disponíveis:
+- cep: CEP formatado
+- logradouro: Nome da rua
+- bairro: Bairro
+- localidade: Cidade
+- uf: Estado (sigla)
+- complemento: Complemento do endereço
+"""
+type Address {
+    cep: String!
+    logradouro: String
+    bairro: String
+    localidade: String
+    uf: String
+    complemento: String
+}
+
+# ════════════════════════════════════════════════════════════════
+# 🔍 QUERIES (Consultas - equivalente ao GET do REST)
+# ════════════════════════════════════════════════════════════════
+"""
+Queries disponíveis na API GraphQL
+
+🎯 Diferença REST vs GraphQL:
+
+REST:
+- GET /api/users -> Lista todos
+- GET /api/users/1 -> Busca por ID
+
+GraphQL:
+- query { users { ... } } -> Lista todos
+- query { user(id: 1) { ... } } -> Busca por ID
+"""
+type Query {
+    # ═══════════════════════════════════════════════════════════
+    # 👥 USUÁRIOS
+    # ═══════════════════════════════════════════════════════════
+    
+    """
+    Retorna lista de todos os usuários
+    
+    Exemplo de uso:
+    ```
+    query {
+      users {
+        id
+        name
+        email
+      }
+    }
+    ```
+    """
+    users: [User!]!
+    
+    """
+    Busca um usuário específico por ID
+    
+    Exemplo de uso:
+    ```
+    query {
+      user(id: 1) {
+        name
+        email
+      }
+    }
+    ```
+    """
+    user(id: ID!): User
+    
+    # ═══════════════════════════════════════════════════════════
+    # 🛒 PRODUTOS
+    # ═══════════════════════════════════════════════════════════
+    
+    """
+    Retorna lista de todos os produtos
+    
+    Exemplo de uso:
+    ```
+    query {
+      products {
+        id
+        name
+        price
+        quantity
+      }
+    }
+    ```
+    """
+    products: [Product!]!
+    
+    """
+    Busca um produto específico por ID
+    
+    Exemplo de uso:
+    ```
+    query {
+      product(id: 1) {
+        name
+        description
+        price
+      }
+    }
+    ```
+    """
+    product(id: ID!): Product
+    
+    """
+    Busca produtos por categoria
+    
+    Exemplo de uso:
+    ```
+    query {
+      productsByCategory(category: "ELETRONICOS") {
+        name
+        price
+      }
+    }
+    ```
+    """
+    productsByCategory(category: String!): [Product!]!
+    
+    # ═══════════════════════════════════════════════════════════
+    # 📍 ENDEREÇO (Integração com ViaCEP)
+    # ═══════════════════════════════════════════════════════════
+    
+    """
+    Consulta endereço por CEP (integração com ViaCEP)
+    
+    Exemplo de uso:
+    ```
+    query {
+      address(cep: "01310100") {
+        logradouro
+        bairro
+        localidade
+        uf
+      }
+    }
+    ```
+    """
+    address(cep: String!): Address
+}
+
+# ════════════════════════════════════════════════════════════════
+# 📝 EXEMPLO DE QUERIES AVANÇADAS
+# ════════════════════════════════════════════════════════════════
+#
+# 1️⃣ Buscar múltiplos recursos de uma vez:
+# query {
+#   users {
+#     name
+#     email
+#   }
+#   products {
+#     name
+#     price
+#   }
+# }
+#
+# 2️⃣ Buscar com alias (apelidos):
+# query {
+#   usuario1: user(id: 1) {
+#     name
+#   }
+#   usuario2: user(id: 2) {
+#     name
+#   }
+# }
+#
+# 3️⃣ Buscar apenas campos específicos:
+# query {
+#   products {
+#     name
+#     price
+#     # NÃO busca description, quantity, category
+#   }
+# }
+#
+# ════════════════════════════════════════════════════════════════

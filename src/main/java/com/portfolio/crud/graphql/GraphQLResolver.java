@@ -12,8 +12,6 @@ import org.springframework.web.client.RestTemplate;
 import com.portfolio.crud.controller.api.ExternalApiController.ViaCepResponse;
 import com.portfolio.crud.dto.ProductPublicDTO;
 import com.portfolio.crud.dto.UserPublicDTO;
-import com.portfolio.crud.model.Product;
-import com.portfolio.crud.model.User;
 import com.portfolio.crud.repository.ProductRepository;
 import com.portfolio.crud.repository.UserRepository;
 
@@ -205,7 +203,8 @@ public class GraphQLResolver {
                 product.getDescription(),
                 product.getPrice(),
                 product.getQuantity(),
-                product.getCategory()
+                product.getCategory(),
+                product.getImagePath() // 🖼️ Caminho da imagem
             ))
             .collect(Collectors.toList());
     }
@@ -235,7 +234,8 @@ public class GraphQLResolver {
                 product.getDescription(),
                 product.getPrice(),
                 product.getQuantity(),
-                product.getCategory()
+                product.getCategory(),
+                product.getImagePath() // 🖼️ Caminho da imagem
             ))
             .orElse(null);
     }
@@ -270,7 +270,8 @@ public class GraphQLResolver {
                 product.getDescription(),
                 product.getPrice(),
                 product.getQuantity(),
-                product.getCategory()
+                product.getCategory(),
+                product.getImagePath() // 🖼️ Caminho da imagem
             ))
             .collect(Collectors.toList());
     }

@@ -137,7 +137,8 @@ public class PublicApiController {
      *     "description": "Smartphone premium com câmera de 50MP",
      *     "price": 2999.99,
      *     "quantity": 15,
-     *     "category": "ELETRONICOS"
+     *     "category": "ELETRONICOS",
+     *     "imagePath": "products/1699999999999_smartphone.jpg"
      *   },
      *   {
      *     "id": 2,
@@ -145,7 +146,8 @@ public class PublicApiController {
      *     "description": "Notebook com Intel i5 e 8GB RAM",
      *     "price": 3499.99,
      *     "quantity": 8,
-     *     "category": "INFORMATICA"
+     *     "category": "INFORMATICA",
+     *     "imagePath": "products/1699999999998_notebook.jpg"
      *   }
      * ]
      * ════════════════════════════════════════════════════════════════
@@ -160,7 +162,7 @@ public class PublicApiController {
         // 1️⃣ Buscar todos os produtos do banco
         List<Product> products = productRepository.findAll();
         
-        // 2️⃣ Converter para DTO (formata os dados)
+        // 2️⃣ Converter para DTO (formata os dados + imagePath)
         List<ProductPublicDTO> productDTOs = products.stream()
             .map(product -> new ProductPublicDTO(
                 product.getId(),
@@ -168,7 +170,8 @@ public class PublicApiController {
                 product.getDescription(),
                 product.getPrice(),
                 product.getQuantity(),
-                product.getCategory()
+                product.getCategory(),
+                product.getImagePath() // 🖼️ Caminho da imagem do produto
             ))
             .collect(Collectors.toList());
         
