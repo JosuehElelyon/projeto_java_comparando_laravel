@@ -211,6 +211,9 @@ public class ProductController {
      * 
      * URL: POST /products
      */
+    // Constante para substituir número mágico (Clean Code)
+    private static final int MAX_IMAGE_SIZE_MB = 5;
+
     @PostMapping("")
     public String store(
             @Valid @ModelAttribute("product") Product product,
@@ -237,9 +240,9 @@ public class ProductController {
             try {
                 logger.info("📸 Upload de imagem: " + imageFile.getOriginalFilename());
                 
-                // Validar tamanho (5MB)
-                if (!fileUploadService.isFileSizeValid(imageFile, 5)) {
-                    model.addAttribute("error", "❌ Imagem muito grande! Máximo: 5MB");
+                // Clean Code: Uso de constante em vez de "5" (número mágico)
+                if (!fileUploadService.isFileSizeValid(imageFile, MAX_IMAGE_SIZE_MB)) {
+                    model.addAttribute("error", "❌ Imagem muito grande! Máximo: " + MAX_IMAGE_SIZE_MB + "MB");
                     model.addAttribute("product", product);
                     return "products/form";
                 }
@@ -258,10 +261,17 @@ public class ProductController {
             }
         }
         
-        // 3️⃣ Salvar no banco
+        // 3️⃣ Salvar no banco (Agora inclui validações SOLID injetadas no service)
         // Laravel: Product::create($validated);
         // Spring Boot: productService.save(product);
-        productService.save(product);
+        try {
+            productService.save(product);
+        } catch (IllegalArgumentException e) {
+            // Captura erros das validações SOLID customizadas
+            model.addAttribute("error", "❌ Erro de validação: " + e.getMessage());
+            model.addAttribute("product", product);
+            return "products/form";
+        }
         
         logger.info("✅ Produto criado com sucesso! ID: " + product.getId());
         
@@ -344,9 +354,9 @@ public class ProductController {
             try {
                 logger.info("📸 Upload de nova imagem: " + imageFile.getOriginalFilename());
                 
-                // Validar tamanho
-                if (!fileUploadService.isFileSizeValid(imageFile, 5)) {
-                    model.addAttribute("error", "❌ Imagem muito grande! Máximo: 5MB");
+                // Clean Code: Uso de constante
+                if (!fileUploadService.isFileSizeValid(imageFile, MAX_IMAGE_SIZE_MB)) {
+                    model.addAttribute("error", "❌ Imagem muito grande! Máximo: " + MAX_IMAGE_SIZE_MB + "MB");
                     model.addAttribute("product", product);
                     model.addAttribute("isEdit", true);
                     return "products/form";
@@ -381,7 +391,14 @@ public class ProductController {
         
         // Laravel: $product->update($validated);
         // Spring Boot: productService.save(product);
-        productService.save(product);
+        try {
+            productService.save(product);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", "❌ Erro de validação: " + e.getMessage());
+            model.addAttribute("product", product);
+            model.addAttribute("isEdit", true);
+            return "products/form";
+        }
         
         logger.info("✅ Produto atualizado com sucesso! ID: " + id);
         
