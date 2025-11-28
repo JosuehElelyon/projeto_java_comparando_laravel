@@ -2,6 +2,7 @@ package com.portfolio.crud.service;
 
 import com.portfolio.crud.model.Product;
 import com.portfolio.crud.repository.ProductRepository;
+import com.portfolio.crud.validation.ProductValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -25,6 +26,11 @@ public class ProductService {
     // Injeção de dependência - similar ao Laravel Service Container
     @Autowired
     private ProductRepository productRepository;
+
+    // SOLID: Injeção de dependência de uma lista de validadores (Open/Closed Principle)
+    // O Spring injeta automaticamente todos os Beans que implementam ProductValidator
+    @Autowired
+    private List<ProductValidator> validators;
     
     /**
      * Listar todos os produtos
@@ -45,11 +51,20 @@ public class ProductService {
     /**
      * Salvar produto (criar ou atualizar)
      * Equivale ao: $product->save() do Laravel
+     *
+     * Refatorado com SOLID:
+     * Agora delega as validações para classes específicas (validators).
      */
     public Product save(Product product) {
-        // Validações de negócio podem ser adicionadas aqui
+        // Regra de "Sanitização" ou Default Values (ainda pode ficar aqui ou num "Sanitizer")
         if (product.getQuantity() == null) {
             product.setQuantity(0);
+        }
+
+        // Executar todas as validações injetadas
+        // Similar a rodar $request->validate() com várias rules no Laravel
+        for (ProductValidator validator : validators) {
+            validator.validate(product);
         }
         
         return productRepository.save(product);
